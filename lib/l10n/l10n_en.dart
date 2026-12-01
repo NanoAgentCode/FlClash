@@ -4288,4 +4288,187 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get smartRouting => 'Smart routing';
+
+  @override
+  String get smartRoute => 'Routing';
+
+  @override
+  String get smartParticipants => 'Participating subscriptions';
+
+  @override
+  String get smartParticipate => 'Include in smart routing';
+
+  @override
+  String get smartPool => 'Node pool';
+
+  @override
+  String get smartAllNodes => 'All nodes';
+
+  @override
+  String get smartDefaultExit => 'Default exit';
+
+  @override
+  String get smartInherit => 'Use default exit';
+
+  @override
+  String get smartChooseExit => 'Choose an exit';
+
+  @override
+  String get smartDevNetwork => 'Developer networks';
+
+  @override
+  String get smartAi => 'AI services';
+
+  @override
+  String get smartStreaming => 'Streaming';
+
+  @override
+  String get smartDevelopment => 'Development';
+
+  @override
+  String get smartOther => 'Other traffic';
+
+  @override
+  String get smartAddCategory => 'Add category';
+
+  @override
+  String get smartRuleKind => 'Match type';
+
+  @override
+  String get smartSuffix => 'Domain suffix';
+
+  @override
+  String get smartKeyword => 'Domain keyword';
+
+  @override
+  String get smartSaveApply => 'Save and apply';
+
+  @override
+  String get smartModeInactive =>
+      'Smart routing is inactive in the current mode.';
+
+  @override
+  String get smartPending => 'Changes have not been applied.';
+
+  @override
+  String get smartInvalidCategory => 'Use a unique, nonempty category name.';
+
+  @override
+  String get smartInvalidRule => 'Check the format of the matching condition.';
+
+  @override
+  String get smartEmptyPool => 'Select a URL subscription with usable nodes.';
+
+  @override
+  String get smartInvalidExit => 'Select an available exit from the node pool.';
+
+  @override
+  String get smartSourceUnavailable => 'Could not read the subscription nodes.';
+
+  @override
+  String get smartDialerUnavailable =>
+      'A node depends on an exit outside its subscription\'s inline nodes.';
+
+  @override
+  String get smartDnsConflict => 'Node DNS policies conflict.';
+
+  @override
+  String get smartApplyFailed => 'Could not apply the routing strategy.';
+
+  @override
+  String get smartRegionJp => 'Japan';
+
+  @override
+  String get smartRegionUs => 'United States';
+
+  @override
+  String get smartRegionSg => 'Singapore';
+
+  @override
+  String get smartRegionHk => 'Hong Kong';
+
+  @override
+  String get smartRegionTw => 'Taiwan';
+
+  @override
+  String get smartRegionCn => 'China';
+
+  @override
+  String get smartRegionKr => 'South Korea';
+
+  @override
+  String get smartRegionGb => 'United Kingdom';
+
+  @override
+  String get smartRegionDe => 'Germany';
+
+  @override
+  String get smartRegionFr => 'France';
+
+  @override
+  String get smartRegionCa => 'Canada';
+
+  @override
+  String get smartRegionAu => 'Australia';
+
+  @override
+  String get smartRegionNl => 'Netherlands';
+
+  @override
+  String get smartRegionIn => 'India';
+
+  @override
+  String get smartRegionMy => 'Malaysia';
+
+  @override
+  String get smartRegionTh => 'Thailand';
+
+  @override
+  String get smartRegionVn => 'Vietnam';
+
+  @override
+  String get smartRegionId => 'Indonesia';
+
+  @override
+  String get smartRegionPh => 'Philippines';
+
+  @override
+  String get smartRegionRu => 'Russia';
+
+  @override
+  String get smartRegionCh => 'Switzerland';
+
+  @override
+  String get smartRegionTr => 'Türkiye';
+
+  @override
+  String get smartRegionAe => 'United Arab Emirates';
+
+  @override
+  String get smartRegionBr => 'Brazil';
+
+  @override
+  String get smartRegionMo => 'Macao';
+
+  @override
+  String get smartUnknownRegion => 'Unknown region';
+
+  @override
+  String get smartSelectRegion => 'Select entire region';
+
+  @override
+  String get smartRegionAutomatic => 'Auto select by latency';
+
+  @override
+  String get smartLockExit => 'Lock exit';
+
+  @override
+  String get smartLockExitDesc =>
+      'Reject connections when the chosen group or node is unavailable. When off, fall back to other regions or nodes by latency.';
+
+  @override
+  String get smartDeprioritizeNode => 'Deprioritize node';
 }

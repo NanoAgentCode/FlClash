@@ -119,6 +119,7 @@ type DecryptConfigParams struct {
 
 type SetupParams struct {
 	Base        *SetupBase        `json:"base,omitempty"`
+	Candidate   bool              `json:"candidate,omitempty"`
 	SelectedMap map[string]string `json:"selected-map"`
 	Options     CoreOptions       `json:"options"`
 }

@@ -529,6 +529,112 @@ abstract class _$PatchClashConfig extends $Notifier<PatchClashConfig> {
   }
 }
 
+@ProviderFor(SmartRouting)
+final smartRoutingProvider = SmartRoutingProvider._();
+
+final class SmartRoutingProvider
+    extends $NotifierProvider<SmartRouting, SmartRoutingSettings> {
+  SmartRoutingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'smartRoutingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$smartRoutingHash();
+
+  @$internal
+  @override
+  SmartRouting create() => SmartRouting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SmartRoutingSettings value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SmartRoutingSettings>(value),
+    );
+  }
+}
+
+String _$smartRoutingHash() => r'd1489b0551d472e51295a3363ab98c2358696d4a';
+
+abstract class _$SmartRouting extends $Notifier<SmartRoutingSettings> {
+  SmartRoutingSettings build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SmartRoutingSettings, SmartRoutingSettings>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SmartRoutingSettings, SmartRoutingSettings>,
+              SmartRoutingSettings,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(SmartRoutingStatus)
+final smartRoutingStatusProvider = SmartRoutingStatusProvider._();
+
+final class SmartRoutingStatusProvider
+    extends $NotifierProvider<SmartRoutingStatus, SmartRoutingStatusData> {
+  SmartRoutingStatusProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'smartRoutingStatusProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$smartRoutingStatusHash();
+
+  @$internal
+  @override
+  SmartRoutingStatus create() => SmartRoutingStatus();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SmartRoutingStatusData value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SmartRoutingStatusData>(value),
+    );
+  }
+}
+
+String _$smartRoutingStatusHash() =>
+    r'228339311f4aadd98b1d2ac52d57e3b6ed8c434f';
+
+abstract class _$SmartRoutingStatus extends $Notifier<SmartRoutingStatusData> {
+  SmartRoutingStatusData build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<SmartRoutingStatusData, SmartRoutingStatusData>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SmartRoutingStatusData, SmartRoutingStatusData>,
+              SmartRoutingStatusData,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(ExcludeSSIDs)
 final excludeSSIDsProvider = ExcludeSSIDsProvider._();
 
@@ -619,4 +725,4 @@ final class _ConfigProvider extends $FunctionalProvider<Config, Config, Config>
   }
 }
 
-String _$_configHash() => r'a9e717216fc1ca6b3526907bd578c4982bb6961a';
+String _$_configHash() => r'cac69b5b18f64d6659bd20118e4c792c9049bf63';

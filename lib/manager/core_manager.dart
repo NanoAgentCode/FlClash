@@ -48,7 +48,18 @@ class _CoreContainerState extends ConsumerState<CoreManager>
     });
     ref.listenManual(updateParamsProvider, (prev, next) {
       if (prev != next) {
-        ref.read(setupActionProvider.notifier).updateConfigDebounce();
+        final setup = ref.read(setupActionProvider.notifier);
+        setup.updateConfigDebounce();
+        if (prev?.options.testUrl != next.options.testUrl &&
+            ref
+                    .read(smartRoutingStatusProvider)
+                    .applied
+                    ?.selections
+                    .values
+                    .any((exit) => smartRegionCodeOfExit(exit) != null) ==
+                true) {
+          setup.applyProfileDebounce(silence: true);
+        }
       }
     });
     ref.listenManual(setupPatchProvider, (prev, next) {

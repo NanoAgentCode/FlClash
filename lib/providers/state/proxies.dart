@@ -6,8 +6,19 @@ GroupsState currentGroupsState(Ref ref) {
     patchClashConfigProvider.select((state) => state.mode),
   );
   final groups = ref.watch(groupsProvider);
+  final routing = ref.watch(
+    smartRoutingStatusProvider.select((state) => state.applied),
+  );
   final shown = switch (mode) {
+    Mode.rule when routing != null => [
+      ?groups.getGroup(smartNodePoolGroup),
+      for (final category in routing.categories)
+        ?groups.getGroup(category.group),
+    ],
     Mode.direct => const <Group>[],
+    Mode.global when routing != null => groups.where(
+      (item) => !isSmartInternalGroup(item.name),
+    ),
     Mode.global => groups,
     Mode.rule => groups.where((item) => item.hidden == false),
   };
@@ -104,16 +115,20 @@ GroupsState filterGroupsState(Ref ref, String query) {
     return ref.watch(visibleGroupsStateProvider);
   }
   final currentGroups = ref.watch(currentGroupsStateProvider);
+  final nodes = ref.watch(smartRoutingNodeIndexProvider);
   final matches = <Proxy, bool>{};
   final groups = currentGroups.value
       .map((group) {
         return group.copyWith(
-          all: group.all
-              .where(
-                (proxy) =>
-                    matches[proxy] ??= searchQuery.matches(proxy.searchFields),
-              )
-              .toList(),
+          all: group.all.where((proxy) {
+            return matches.putIfAbsent(proxy, () {
+              final node = nodes[proxy.name];
+              return searchQuery.matches([
+                ...proxy.searchFields,
+                if (node != null) ...[node.name, node.source],
+              ]);
+            });
+          }).toList(),
         );
       })
       .where((group) => group.all.isNotEmpty)
@@ -221,7 +236,11 @@ Map<String, String> selectedMap(Ref ref) {
   final selectedMap = ref.watch(
     currentProfileProvider.select((state) => state?.selectedMap ?? {}),
   );
-  return selectedMap;
+  final routing = ref.watch(
+    smartRoutingStatusProvider.select((state) => state.applied),
+  );
+  if (routing == null) return selectedMap;
+  return {...selectedMap, ...routing.selections};
 }
 
 @riverpod

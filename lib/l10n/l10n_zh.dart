@@ -4036,4 +4036,184 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get smartRouting => '智能路由策略';
+
+  @override
+  String get smartRoute => '路由';
+
+  @override
+  String get smartParticipants => '参与订阅';
+
+  @override
+  String get smartParticipate => '参与智能路由';
+
+  @override
+  String get smartPool => '合并节点池';
+
+  @override
+  String get smartAllNodes => '所有节点';
+
+  @override
+  String get smartDefaultExit => '默认出口';
+
+  @override
+  String get smartInherit => '继承默认出口';
+
+  @override
+  String get smartChooseExit => '选择出口';
+
+  @override
+  String get smartDevNetwork => '开发者网络';
+
+  @override
+  String get smartAi => 'AI 服务';
+
+  @override
+  String get smartStreaming => '流媒体';
+
+  @override
+  String get smartDevelopment => '开发';
+
+  @override
+  String get smartOther => '其他流量';
+
+  @override
+  String get smartAddCategory => '新增分类';
+
+  @override
+  String get smartRuleKind => '匹配类型';
+
+  @override
+  String get smartSuffix => '域名后缀';
+
+  @override
+  String get smartKeyword => '域名关键词';
+
+  @override
+  String get smartSaveApply => '保存并应用';
+
+  @override
+  String get smartModeInactive => '当前模式下智能路由未生效。';
+
+  @override
+  String get smartPending => '变更尚未生效。';
+
+  @override
+  String get smartInvalidCategory => '分类名称不能为空或重复。';
+
+  @override
+  String get smartInvalidRule => '请检查匹配条件的格式。';
+
+  @override
+  String get smartEmptyPool => '请选择包含可用节点的 URL 订阅。';
+
+  @override
+  String get smartInvalidExit => '请从合并节点池选择可用出口。';
+
+  @override
+  String get smartSourceUnavailable => '无法读取订阅节点。';
+
+  @override
+  String get smartDialerUnavailable => '节点依赖该订阅内联节点之外的拨号出口。';
+
+  @override
+  String get smartDnsConflict => '节点的专用 DNS 规则发生冲突。';
+
+  @override
+  String get smartApplyFailed => '无法应用路由策略。';
+
+  @override
+  String get smartRegionJp => '日本';
+
+  @override
+  String get smartRegionUs => '美国';
+
+  @override
+  String get smartRegionSg => '新加坡';
+
+  @override
+  String get smartRegionHk => '香港';
+
+  @override
+  String get smartRegionTw => '台湾';
+
+  @override
+  String get smartRegionCn => '中国';
+
+  @override
+  String get smartRegionKr => '韩国';
+
+  @override
+  String get smartRegionGb => '英国';
+
+  @override
+  String get smartRegionDe => '德国';
+
+  @override
+  String get smartRegionFr => '法国';
+
+  @override
+  String get smartRegionCa => '加拿大';
+
+  @override
+  String get smartRegionAu => '澳大利亚';
+
+  @override
+  String get smartRegionNl => '荷兰';
+
+  @override
+  String get smartRegionIn => '印度';
+
+  @override
+  String get smartRegionMy => '马来西亚';
+
+  @override
+  String get smartRegionTh => '泰国';
+
+  @override
+  String get smartRegionVn => '越南';
+
+  @override
+  String get smartRegionId => '印度尼西亚';
+
+  @override
+  String get smartRegionPh => '菲律宾';
+
+  @override
+  String get smartRegionRu => '俄罗斯';
+
+  @override
+  String get smartRegionCh => '瑞士';
+
+  @override
+  String get smartRegionTr => '土耳其';
+
+  @override
+  String get smartRegionAe => '阿联酋';
+
+  @override
+  String get smartRegionBr => '巴西';
+
+  @override
+  String get smartRegionMo => '澳门';
+
+  @override
+  String get smartUnknownRegion => '未知地区';
+
+  @override
+  String get smartSelectRegion => '选择整个地区';
+
+  @override
+  String get smartRegionAutomatic => '自动测速选路';
+
+  @override
+  String get smartLockExit => '出口锁定';
+
+  @override
+  String get smartLockExitDesc => '开启后，所选分组或单个节点不可用时拒绝连接；关闭时按延迟自动降级到其他地区或节点。';
+
+  @override
+  String get smartDeprioritizeNode => '屏蔽节点';
 }

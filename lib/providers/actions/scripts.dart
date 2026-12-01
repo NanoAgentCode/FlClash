@@ -11,7 +11,7 @@ class ScriptsAction extends _$ScriptsAction {
   }
 
   void deleteScript(int scriptId) {
-    final inUse = ref.read(currentProfileProvider)?.scriptId == scriptId;
+    final inUse = _scriptInUse(scriptId);
     ref.read(scriptsProvider.notifier).del(scriptId);
     ref
         .read(profilesProvider.notifier)
@@ -36,8 +36,21 @@ class ScriptsAction extends _$ScriptsAction {
     }
   }
 
+  bool _scriptInUse(int scriptId) {
+    if (ref.read(currentProfileProvider)?.scriptId == scriptId) return true;
+    final routing = ref.read(smartRoutingProvider);
+    return routing.enabled &&
+        ref
+            .read(profilesProvider)
+            .any(
+              (profile) =>
+                  routing.profileIds.contains(profile.id) &&
+                  profile.scriptId == scriptId,
+            );
+  }
+
   void _applyIfInUse(int scriptId) {
-    if (ref.read(currentProfileProvider)?.scriptId != scriptId) {
+    if (!_scriptInUse(scriptId)) {
       return;
     }
     ref.read(setupActionProvider.notifier).applyProfileDebounce(silence: true);

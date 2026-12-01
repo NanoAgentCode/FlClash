@@ -103,6 +103,9 @@ class AppPath {
     return join(homeDirPath, 'FlClash.lock');
   }
 
+  Future<String> get smartRoutingCandidatePath async =>
+      join(await homeDirPath, 'smart-routing-candidate.yaml');
+
   Future<String> get configFilePath async {
     final mHomeDirPath = await homeDirPath;
     return join(mHomeDirPath, 'config.yaml');

@@ -7,6 +7,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
@@ -33,6 +34,8 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   late final TextEditingController _ageSecretKeyController;
   late final TextEditingController _autoUpdateDurationController;
   late bool _autoUpdate;
+  late bool _participates;
+  late final bool _initialParticipation;
   Uint8List? _editedData;
   bool _attempted = false;
   final _fileInfoNotifier = ValueNotifier<FileInfo?>(null);
@@ -48,6 +51,10 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       text: widget.profile.ageSecretKey,
     );
     _autoUpdate = widget.profile.autoUpdate;
+    _participates = _initialParticipation = ref
+        .read(smartRoutingProvider)
+        .profileIds
+        .contains(widget.profile.id);
     _autoUpdateDurationController = TextEditingController(
       text: widget.profile.autoUpdateDuration.inMinutes.toString(),
     );
@@ -173,6 +180,23 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           }
         }),
       );
+    }
+    if (profile.type == ProfileType.url &&
+        mounted &&
+        _participates != _initialParticipation) {
+      final saved = await globalState.safeRun(() async {
+        await _setupAction.saveSmartRouting((state) {
+          final ids = {...state.profileIds};
+          if (_participates) {
+            ids.add(profile.id);
+          } else {
+            ids.remove(profile.id);
+          }
+          return state.copyWith(profileIds: ids);
+        });
+        return true;
+      });
+      if (saved != true) return;
     }
     if (mounted) {
       Navigator.of(context).pop();
@@ -325,6 +349,14 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               title: appLocalizations.autoUpdate,
               onPressed: () => _setAutoUpdate(!_autoUpdate),
               trailing: Switch(value: _autoUpdate, onChanged: _setAutoUpdate),
+            ),
+            FormRow(
+              title: appLocalizations.smartParticipate,
+              onPressed: () => setState(() => _participates = !_participates),
+              trailing: Switch(
+                value: _participates,
+                onChanged: (value) => setState(() => _participates = value),
+              ),
             ),
             if (_autoUpdate)
               _AutoUpdateIntervalField(

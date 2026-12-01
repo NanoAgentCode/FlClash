@@ -58,12 +58,12 @@ class ProxyCard extends ConsumerWidget {
 
   Measure get measure => globalState.measure;
 
-  Widget _buildProxyNameText(BuildContext context) {
+  Widget _buildProxyNameText(BuildContext context, String name) {
     if (type == ProxyCardType.compact) {
       return SizedBox(
         height: measure.textHeight(AppTextStyle.subheadline) * 1,
         child: EmojiText(
-          proxy.name,
+          name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.subheadline.of(context),
@@ -73,7 +73,7 @@ class ProxyCard extends ConsumerWidget {
       return SizedBox(
         height: measure.textHeight(AppTextStyle.subheadline) * 2,
         child: EmojiText(
-          proxy.name,
+          name,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.subheadline.of(context),
@@ -102,10 +102,11 @@ class ProxyCard extends ConsumerWidget {
     required bool inUse,
     required bool pinned,
     required bool addable,
+    required bool selectable,
   }) {
     final appLocalizations = context.appLocalizations;
     return [
-      if (groupType == GroupType.Selector)
+      if (selectable && groupType == GroupType.Selector)
         PopupMenuItem(
           glyph: AppGlyphs.checkCircle,
           label: appLocalizations.select,
@@ -137,7 +138,25 @@ class ProxyCard extends ConsumerWidget {
       testUrl: testUrl,
       alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
     );
-    final proxyNameText = _buildProxyNameText(context);
+    final node = ref.watch(
+      smartRoutingNodeIndexProvider.select((nodes) => nodes[proxy.name]),
+    );
+    final routing = ref.watch(
+      smartRoutingStatusProvider.select((state) => state.applied),
+    );
+    final regionLabel = routing == null
+        ? null
+        : smartRegionExitLabel(context.appLocalizations, proxy.name);
+    final name =
+        regionLabel ??
+        (node == null ? proxy.name : '${node.name} · ${node.source}');
+    final proxyNameText = _buildProxyNameText(context, name);
+    final canChoose =
+        routing == null ||
+        (groupName != smartNodePoolGroup &&
+            !routing.categories.any(
+              (item) => item.isDirect && item.group == groupName,
+            ));
     final typeStyle = AppTextStyle.footnote
         .of(context)
         .copyWith(
@@ -195,14 +214,17 @@ class ProxyCard extends ConsumerWidget {
             ref,
             inUse: inUse,
             pinned: pinned,
-            addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
+            addable:
+                node == null &&
+                _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
+            selectable: canChoose,
           ),
           child: Card(
             radius: AppCorner.lg,
             enterActionsOnRight: true,
             key: key,
-            onPressed: () => _handleSelect(ref),
-            isSelected: inUse,
+            onPressed: canChoose ? () => _handleSelect(ref) : null,
+            isSelected: canChoose && inUse,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -215,7 +237,7 @@ class ProxyCard extends ConsumerWidget {
                     Expanded(child: proxyNameText),
                     if (pinned)
                       SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                    else if (inUse)
+                    else if (canChoose && inUse)
                       const SelectionBadge(),
                   ],
                 ),

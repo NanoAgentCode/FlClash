@@ -2194,6 +2194,7 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @Default(true) @JsonKey(name: 'geo-auto-update') bool geoAutoUpdate,
     @Default(24) @JsonKey(name: 'geo-update-interval') int geoUpdateInterval,
     @Default(defaultTestUrl) @JsonKey(name: 'test-url') String testUrl,
+    @Default(150) int tolerance,
     @Default({})
     @JsonKey(
       name: _generalOverrideKeysJsonKey,
@@ -2368,7 +2369,10 @@ extension PatchClashConfigExt on PatchClashConfig {
   Map<String, Object?> get generalOverrideJson => _overrideJson(
     toJson(),
     GeneralOverrideKey.values,
-    generalOverrideKeys.difference(const {GeneralOverrideKey.testUrl}),
+    generalOverrideKeys.difference(const {
+      GeneralOverrideKey.testUrl,
+      GeneralOverrideKey.tolerance,
+    }),
   );
 
   UpdateParams toUpdateParams({

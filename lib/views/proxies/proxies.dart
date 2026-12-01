@@ -113,8 +113,8 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     ];
   }
 
-  IconButtonData? _buildPrimaryAction() {
-    if (!_isTab) {
+  IconButtonData? _buildPrimaryAction(bool isTab) {
+    if (!isTab) {
       return null;
     }
     final isDelayTesting = ref.watch(currentGroupDelayTestingProvider);
@@ -155,14 +155,18 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     final style = ref.watch(proxiesStyleSettingProvider);
     final isLoading = ref.watch(loadingProvider(LoadingTag.proxies));
     final picker = widget.picker;
-    final primaryAction = _buildPrimaryAction();
+    final routeTabs = ref.watch(
+      smartRoutingStatusProvider.select((state) => state.applied != null),
+    );
+    final isTab = _isTab || routeTabs;
+    final primaryAction = _buildPrimaryAction(isTab);
     return Scaffold(
       isLoading: isLoading,
       resizeToAvoidBottomInset: false,
       primaryAction: primaryAction,
       searchActions: [?primaryAction],
       iconActions: [
-        if (_isTab && !picker)
+        if (isTab && !picker)
           IconButtonData(
             glyph: AppGlyphs.locate,
             onPressed: () {
@@ -174,10 +178,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       menuItems: picker ? const [] : _buildMenuItems(context, style),
       title: context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),
-      body: switch (style.type) {
-        ProxiesType.tab => _tabView,
-        ProxiesType.list => const ProxiesListView(),
-      },
+      body: isTab ? _tabView : const ProxiesListView(),
     );
   }
 }

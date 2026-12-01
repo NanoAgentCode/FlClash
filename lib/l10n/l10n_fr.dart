@@ -4338,4 +4338,193 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.';
+
+  @override
+  String get smartRouting => 'Routage intelligent';
+
+  @override
+  String get smartRoute => 'Routage';
+
+  @override
+  String get smartParticipants => 'Abonnements participants';
+
+  @override
+  String get smartParticipate => 'Inclure dans le routage intelligent';
+
+  @override
+  String get smartPool => 'Groupe de nœuds';
+
+  @override
+  String get smartAllNodes => 'Tous les nœuds';
+
+  @override
+  String get smartDefaultExit => 'Sortie par défaut';
+
+  @override
+  String get smartInherit => 'Utiliser la sortie par défaut';
+
+  @override
+  String get smartChooseExit => 'Choisir une sortie';
+
+  @override
+  String get smartDevNetwork => 'Réseaux pour développeurs';
+
+  @override
+  String get smartAi => 'Services d’IA';
+
+  @override
+  String get smartStreaming => 'Streaming';
+
+  @override
+  String get smartDevelopment => 'Développement';
+
+  @override
+  String get smartOther => 'Autre trafic';
+
+  @override
+  String get smartAddCategory => 'Ajouter une catégorie';
+
+  @override
+  String get smartRuleKind => 'Type de correspondance';
+
+  @override
+  String get smartSuffix => 'Suffixe de domaine';
+
+  @override
+  String get smartKeyword => 'Mot-clé du domaine';
+
+  @override
+  String get smartSaveApply => 'Enregistrer et appliquer';
+
+  @override
+  String get smartModeInactive =>
+      'Le routage intelligent est inactif dans ce mode.';
+
+  @override
+  String get smartPending => 'Les modifications restent à appliquer.';
+
+  @override
+  String get smartInvalidCategory =>
+      'Indiquez un nom de catégorie unique et non vide.';
+
+  @override
+  String get smartInvalidRule => 'Vérifiez le format de la condition.';
+
+  @override
+  String get smartEmptyPool =>
+      'Sélectionnez un abonnement URL avec des nœuds utilisables.';
+
+  @override
+  String get smartInvalidExit =>
+      'Choisissez une sortie disponible dans le groupe de nœuds.';
+
+  @override
+  String get smartSourceUnavailable =>
+      'Impossible de lire les nœuds de l’abonnement.';
+
+  @override
+  String get smartDialerUnavailable =>
+      'Un nœud dépend d’une sortie extérieure aux nœuds intégrés de son abonnement.';
+
+  @override
+  String get smartDnsConflict =>
+      'Les stratégies DNS des nœuds sont en conflit.';
+
+  @override
+  String get smartApplyFailed =>
+      'Impossible d’appliquer la stratégie de routage.';
+
+  @override
+  String get smartRegionJp => 'Japon';
+
+  @override
+  String get smartRegionUs => 'États-Unis';
+
+  @override
+  String get smartRegionSg => 'Singapour';
+
+  @override
+  String get smartRegionHk => 'Hong Kong';
+
+  @override
+  String get smartRegionTw => 'Taïwan';
+
+  @override
+  String get smartRegionCn => 'Chine';
+
+  @override
+  String get smartRegionKr => 'Corée du Sud';
+
+  @override
+  String get smartRegionGb => 'Royaume-Uni';
+
+  @override
+  String get smartRegionDe => 'Allemagne';
+
+  @override
+  String get smartRegionFr => 'France';
+
+  @override
+  String get smartRegionCa => 'Canada';
+
+  @override
+  String get smartRegionAu => 'Australie';
+
+  @override
+  String get smartRegionNl => 'Pays-Bas';
+
+  @override
+  String get smartRegionIn => 'Inde';
+
+  @override
+  String get smartRegionMy => 'Malaisie';
+
+  @override
+  String get smartRegionTh => 'Thaïlande';
+
+  @override
+  String get smartRegionVn => 'Vietnam';
+
+  @override
+  String get smartRegionId => 'Indonésie';
+
+  @override
+  String get smartRegionPh => 'Philippines';
+
+  @override
+  String get smartRegionRu => 'Russie';
+
+  @override
+  String get smartRegionCh => 'Suisse';
+
+  @override
+  String get smartRegionTr => 'Turquie';
+
+  @override
+  String get smartRegionAe => 'Émirats arabes unis';
+
+  @override
+  String get smartRegionBr => 'Brésil';
+
+  @override
+  String get smartRegionMo => 'Macao';
+
+  @override
+  String get smartUnknownRegion => 'Région inconnue';
+
+  @override
+  String get smartSelectRegion => 'Sélectionner toute la région';
+
+  @override
+  String get smartRegionAutomatic => 'Sélection automatique par latence';
+
+  @override
+  String get smartLockExit => 'Verrouiller la sortie';
+
+  @override
+  String get smartLockExitDesc =>
+      'Rejette les connexions lorsque le groupe ou nœud choisi est indisponible. Si désactivé, bascule automatiquement vers d\'autres régions ou nœuds selon la latence.';
+
+  @override
+  String get smartDeprioritizeNode => 'Abaisser la priorité du nœud';
 }

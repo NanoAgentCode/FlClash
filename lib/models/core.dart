@@ -6,10 +6,15 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'generated/core.freezed.dart';
 part 'generated/core.g.dart';
 
+bool? _candidateFlag(bool enabled) => enabled ? true : null;
+
 @freezed
 abstract class SetupParams with _$SetupParams {
   const factory SetupParams({
     @JsonKey(includeIfNull: false) SetupBase? base,
+    @Default(false)
+    @JsonKey(includeIfNull: false, toJson: _candidateFlag)
+    bool candidate,
     @JsonKey(name: 'selected-map') required Map<String, String> selectedMap,
     required CoreOptions options,
   }) = _SetupParams;

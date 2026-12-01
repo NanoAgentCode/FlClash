@@ -42,6 +42,7 @@ void main() {
         PageLabel.dashboard,
         PageLabel.proxies,
         PageLabel.requests,
+        PageLabel.routing,
         PageLabel.profiles,
         PageLabel.tools,
       ]);

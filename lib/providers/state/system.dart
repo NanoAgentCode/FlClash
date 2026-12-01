@@ -194,7 +194,12 @@ SharedState sharedState(Ref ref) {
     ),
   );
   final currentProfileName = currentProfile.label;
-  final selectedMap = currentProfile.selectedMap;
+  final appliedRouting = ref.watch(
+    smartRoutingStatusProvider.select((state) => state.applied),
+  );
+  final selectedMap = appliedRouting == null
+      ? currentProfile.selectedMap
+      : {...currentProfile.selectedMap, ...appliedRouting.selections};
   final onlyStatisticsProxy = appSetting.onlyStatisticsProxy;
   return SharedState(
     currentProfileName: currentProfileName,

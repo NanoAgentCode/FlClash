@@ -7529,6 +7529,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @smartRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart routing'**
+  String get smartRouting;
+
+  /// No description provided for @smartRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing'**
+  String get smartRoute;
+
+  /// No description provided for @smartParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Participating subscriptions'**
+  String get smartParticipants;
+
+  /// No description provided for @smartParticipate.
+  ///
+  /// In en, this message translates to:
+  /// **'Include in smart routing'**
+  String get smartParticipate;
+
+  /// No description provided for @smartPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Node pool'**
+  String get smartPool;
+
+  /// No description provided for @smartAllNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'All nodes'**
+  String get smartAllNodes;
+
+  /// No description provided for @smartDefaultExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Default exit'**
+  String get smartDefaultExit;
+
+  /// No description provided for @smartInherit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use default exit'**
+  String get smartInherit;
+
+  /// No description provided for @smartChooseExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an exit'**
+  String get smartChooseExit;
+
+  /// No description provided for @smartDevNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer networks'**
+  String get smartDevNetwork;
+
+  /// No description provided for @smartAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI services'**
+  String get smartAi;
+
+  /// No description provided for @smartStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get smartStreaming;
+
+  /// No description provided for @smartDevelopment.
+  ///
+  /// In en, this message translates to:
+  /// **'Development'**
+  String get smartDevelopment;
+
+  /// No description provided for @smartOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other traffic'**
+  String get smartOther;
+
+  /// No description provided for @smartAddCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get smartAddCategory;
+
+  /// No description provided for @smartRuleKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Match type'**
+  String get smartRuleKind;
+
+  /// No description provided for @smartSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain suffix'**
+  String get smartSuffix;
+
+  /// No description provided for @smartKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain keyword'**
+  String get smartKeyword;
+
+  /// No description provided for @smartSaveApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and apply'**
+  String get smartSaveApply;
+
+  /// No description provided for @smartModeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart routing is inactive in the current mode.'**
+  String get smartModeInactive;
+
+  /// No description provided for @smartPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes have not been applied.'**
+  String get smartPending;
+
+  /// No description provided for @smartInvalidCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a unique, nonempty category name.'**
+  String get smartInvalidCategory;
+
+  /// No description provided for @smartInvalidRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the format of the matching condition.'**
+  String get smartInvalidRule;
+
+  /// No description provided for @smartEmptyPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a URL subscription with usable nodes.'**
+  String get smartEmptyPool;
+
+  /// No description provided for @smartInvalidExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an available exit from the node pool.'**
+  String get smartInvalidExit;
+
+  /// No description provided for @smartSourceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the subscription nodes.'**
+  String get smartSourceUnavailable;
+
+  /// No description provided for @smartDialerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A node depends on an exit outside its subscription\'s inline nodes.'**
+  String get smartDialerUnavailable;
+
+  /// No description provided for @smartDnsConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Node DNS policies conflict.'**
+  String get smartDnsConflict;
+
+  /// No description provided for @smartApplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply the routing strategy.'**
+  String get smartApplyFailed;
+
+  /// No description provided for @smartRegionJp.
+  ///
+  /// In en, this message translates to:
+  /// **'Japan'**
+  String get smartRegionJp;
+
+  /// No description provided for @smartRegionUs.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get smartRegionUs;
+
+  /// No description provided for @smartRegionSg.
+  ///
+  /// In en, this message translates to:
+  /// **'Singapore'**
+  String get smartRegionSg;
+
+  /// No description provided for @smartRegionHk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hong Kong'**
+  String get smartRegionHk;
+
+  /// No description provided for @smartRegionTw.
+  ///
+  /// In en, this message translates to:
+  /// **'Taiwan'**
+  String get smartRegionTw;
+
+  /// No description provided for @smartRegionCn.
+  ///
+  /// In en, this message translates to:
+  /// **'China'**
+  String get smartRegionCn;
+
+  /// No description provided for @smartRegionKr.
+  ///
+  /// In en, this message translates to:
+  /// **'South Korea'**
+  String get smartRegionKr;
+
+  /// No description provided for @smartRegionGb.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get smartRegionGb;
+
+  /// No description provided for @smartRegionDe.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get smartRegionDe;
+
+  /// No description provided for @smartRegionFr.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get smartRegionFr;
+
+  /// No description provided for @smartRegionCa.
+  ///
+  /// In en, this message translates to:
+  /// **'Canada'**
+  String get smartRegionCa;
+
+  /// No description provided for @smartRegionAu.
+  ///
+  /// In en, this message translates to:
+  /// **'Australia'**
+  String get smartRegionAu;
+
+  /// No description provided for @smartRegionNl.
+  ///
+  /// In en, this message translates to:
+  /// **'Netherlands'**
+  String get smartRegionNl;
+
+  /// No description provided for @smartRegionIn.
+  ///
+  /// In en, this message translates to:
+  /// **'India'**
+  String get smartRegionIn;
+
+  /// No description provided for @smartRegionMy.
+  ///
+  /// In en, this message translates to:
+  /// **'Malaysia'**
+  String get smartRegionMy;
+
+  /// No description provided for @smartRegionTh.
+  ///
+  /// In en, this message translates to:
+  /// **'Thailand'**
+  String get smartRegionTh;
+
+  /// No description provided for @smartRegionVn.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnam'**
+  String get smartRegionVn;
+
+  /// No description provided for @smartRegionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesia'**
+  String get smartRegionId;
+
+  /// No description provided for @smartRegionPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Philippines'**
+  String get smartRegionPh;
+
+  /// No description provided for @smartRegionRu.
+  ///
+  /// In en, this message translates to:
+  /// **'Russia'**
+  String get smartRegionRu;
+
+  /// No description provided for @smartRegionCh.
+  ///
+  /// In en, this message translates to:
+  /// **'Switzerland'**
+  String get smartRegionCh;
+
+  /// No description provided for @smartRegionTr.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkiye'**
+  String get smartRegionTr;
+
+  /// No description provided for @smartRegionAe.
+  ///
+  /// In en, this message translates to:
+  /// **'United Arab Emirates'**
+  String get smartRegionAe;
+
+  /// No description provided for @smartRegionBr.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazil'**
+  String get smartRegionBr;
+
+  /// No description provided for @smartRegionMo.
+  ///
+  /// In en, this message translates to:
+  /// **'Macao'**
+  String get smartRegionMo;
+
+  /// No description provided for @smartUnknownRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown region'**
+  String get smartUnknownRegion;
+
+  /// No description provided for @smartSelectRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Select entire region'**
+  String get smartSelectRegion;
+
+  /// No description provided for @smartRegionAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto select by latency'**
+  String get smartRegionAutomatic;
+
+  /// No description provided for @smartLockExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock exit'**
+  String get smartLockExit;
+
+  /// No description provided for @smartLockExitDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject connections when the chosen group or node is unavailable. When off, fall back to other regions or nodes by latency.'**
+  String get smartLockExitDesc;
+
+  /// No description provided for @smartDeprioritizeNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Deprioritize node'**
+  String get smartDeprioritizeNode;
 }
 
 class _AppLocalizationsDelegate

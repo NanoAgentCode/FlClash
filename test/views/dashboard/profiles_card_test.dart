@@ -568,4 +568,44 @@ void main() {
 
     expect(stats, (groups: 2, proxies: 5, rules: 1, providers: 2));
   });
+
+  testWidgets('shows rule hit ratios when smart routing is active', (
+    tester,
+  ) async {
+    TrackerInfo tracker(String id, List<String> chains) => TrackerInfo(
+      id: id,
+      start: DateTime(2026),
+      metadata: const Metadata(),
+      chains: chains,
+      rule: 'DOMAIN',
+      rulePayload: 'example.com',
+    );
+    final log = ConnectionLog(64).open([
+      tracker('1', ['node-1', 'SmartRoute-ai', 'SmartGuard-ai']),
+      tracker('2', ['node-1', 'SmartRoute-ai', 'SmartGuard-ai']),
+      tracker('3', ['node-1', 'SmartRoute-ai', 'SmartGuard-ai']),
+      tracker('4', ['DIRECT']),
+    ]);
+    setUpProfiles(
+      [_profile(1)],
+      overrides: [
+        smartRoutingStatusProvider.overrideWithBuild(
+          (_, _) => (
+            applied: const SmartRoutingSettings(enabled: true),
+            nodes: const [],
+            error: null,
+          ),
+        ),
+        requestsProvider.overrideWithBuild((_, _) => log),
+      ],
+    );
+    await pumpDesktopCard(tester);
+
+    expect(find.text('Routing'), findsOneWidget);
+    expect(find.text('AI services'), findsOneWidget);
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('P1'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

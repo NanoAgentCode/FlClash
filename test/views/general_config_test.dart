@@ -61,6 +61,11 @@ void main() {
     expect(find.text(l.updateChannel), findsNothing);
   });
 
+  testWidgets('the smart routing switch belongs to Routing', (tester) async {
+    await pumpGeneralView(tester);
+    expect(find.text(currentAppLocalizations.smartRouting), findsNothing);
+  });
+
   testWidgets('lists no override until one is added', (tester) async {
     await pumpGeneralView(tester);
     final l = currentAppLocalizations;

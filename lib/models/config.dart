@@ -546,6 +546,9 @@ abstract class Config with _$Config {
     WindowProps windowProps,
     @Default(defaultClashConfig) PatchClashConfig patchClashConfig,
     @Default([]) List<String> excludeSSIDs,
+    @Default(SmartRoutingSettings())
+    @JsonKey(includeIfNull: false, toJson: _smartRoutingJson)
+    SmartRoutingSettings smartRouting,
   }) = _Config;
 
   factory Config.fromJson(Map<String, Object?> json) =>
@@ -571,6 +574,9 @@ abstract class Config with _$Config {
     return Config.fromJson(json);
   }
 }
+
+Map<String, dynamic>? _smartRoutingJson(SmartRoutingSettings value) =>
+    value == const SmartRoutingSettings() ? null : value.toJson();
 
 const _legacyOverrideDnsKey = 'overrideDns';
 

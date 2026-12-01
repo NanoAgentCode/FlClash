@@ -247,9 +247,13 @@ void main() {
 
   group('buildConfigOverrides', () {
     test('produces correct overrides', () {
-      const config = Config(themeProps: ThemeProps(), currentProfileId: 7);
+      const config = Config(
+        themeProps: ThemeProps(),
+        currentProfileId: 7,
+        smartRouting: SmartRoutingSettings(profileIds: {7}),
+      );
       final overrides = buildConfigOverrides(config);
-      expect(overrides.length, 11);
+      expect(overrides.length, 12);
 
       final overrideContainer = ProviderContainer(overrides: overrides);
       addTearDown(overrideContainer.dispose);
@@ -260,6 +264,7 @@ void main() {
         config.patchClashConfig,
       );
       expect(overrideContainer.read(excludeSSIDsProvider), config.excludeSSIDs);
+      expect(overrideContainer.read(smartRoutingProvider), config.smartRouting);
       expect(
         overrideContainer.read(appSettingProvider).onlyStatisticsProxy,
         false,

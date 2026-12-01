@@ -4285,4 +4285,189 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get smartRouting => 'Умная маршрутизация';
+
+  @override
+  String get smartRoute => 'Маршрутизация';
+
+  @override
+  String get smartParticipants => 'Участвующие подписки';
+
+  @override
+  String get smartParticipate => 'Включить в умную маршрутизацию';
+
+  @override
+  String get smartPool => 'Пул узлов';
+
+  @override
+  String get smartAllNodes => 'Все узлы';
+
+  @override
+  String get smartDefaultExit => 'Выход по умолчанию';
+
+  @override
+  String get smartInherit => 'Использовать выход по умолчанию';
+
+  @override
+  String get smartChooseExit => 'Выбрать выход';
+
+  @override
+  String get smartDevNetwork => 'Сети для разработчиков';
+
+  @override
+  String get smartAi => 'Сервисы ИИ';
+
+  @override
+  String get smartStreaming => 'Стриминг';
+
+  @override
+  String get smartDevelopment => 'Разработка';
+
+  @override
+  String get smartOther => 'Остальной трафик';
+
+  @override
+  String get smartAddCategory => 'Добавить категорию';
+
+  @override
+  String get smartRuleKind => 'Тип правила';
+
+  @override
+  String get smartSuffix => 'Суффикс домена';
+
+  @override
+  String get smartKeyword => 'Ключевое слово домена';
+
+  @override
+  String get smartSaveApply => 'Сохранить и применить';
+
+  @override
+  String get smartModeInactive =>
+      'Умная маршрутизация не действует в текущем режиме.';
+
+  @override
+  String get smartPending => 'Изменения ещё не применены.';
+
+  @override
+  String get smartInvalidCategory =>
+      'Укажите уникальное непустое имя категории.';
+
+  @override
+  String get smartInvalidRule => 'Проверьте формат условия.';
+
+  @override
+  String get smartEmptyPool => 'Выберите URL-подписку с доступными узлами.';
+
+  @override
+  String get smartInvalidExit => 'Выберите доступный выход из пула узлов.';
+
+  @override
+  String get smartSourceUnavailable => 'Не удалось прочитать узлы подписки.';
+
+  @override
+  String get smartDialerUnavailable =>
+      'Узел зависит от выхода за пределами встроенных узлов подписки.';
+
+  @override
+  String get smartDnsConflict => 'Конфликт политик DNS для узла.';
+
+  @override
+  String get smartApplyFailed =>
+      'Не удалось применить стратегию маршрутизации.';
+
+  @override
+  String get smartRegionJp => 'Япония';
+
+  @override
+  String get smartRegionUs => 'США';
+
+  @override
+  String get smartRegionSg => 'Сингапур';
+
+  @override
+  String get smartRegionHk => 'Гонконг';
+
+  @override
+  String get smartRegionTw => 'Тайвань';
+
+  @override
+  String get smartRegionCn => 'Китай';
+
+  @override
+  String get smartRegionKr => 'Южная Корея';
+
+  @override
+  String get smartRegionGb => 'Великобритания';
+
+  @override
+  String get smartRegionDe => 'Германия';
+
+  @override
+  String get smartRegionFr => 'Франция';
+
+  @override
+  String get smartRegionCa => 'Канада';
+
+  @override
+  String get smartRegionAu => 'Австралия';
+
+  @override
+  String get smartRegionNl => 'Нидерланды';
+
+  @override
+  String get smartRegionIn => 'Индия';
+
+  @override
+  String get smartRegionMy => 'Малайзия';
+
+  @override
+  String get smartRegionTh => 'Таиланд';
+
+  @override
+  String get smartRegionVn => 'Вьетнам';
+
+  @override
+  String get smartRegionId => 'Индонезия';
+
+  @override
+  String get smartRegionPh => 'Филиппины';
+
+  @override
+  String get smartRegionRu => 'Россия';
+
+  @override
+  String get smartRegionCh => 'Швейцария';
+
+  @override
+  String get smartRegionTr => 'Турция';
+
+  @override
+  String get smartRegionAe => 'ОАЭ';
+
+  @override
+  String get smartRegionBr => 'Бразилия';
+
+  @override
+  String get smartRegionMo => 'Макао';
+
+  @override
+  String get smartUnknownRegion => 'Неизвестный регион';
+
+  @override
+  String get smartSelectRegion => 'Выбрать весь регион';
+
+  @override
+  String get smartRegionAutomatic => 'Автовыбор по задержке';
+
+  @override
+  String get smartLockExit => 'Закрепить выход';
+
+  @override
+  String get smartLockExitDesc =>
+      'Отклонять соединения при недоступности выбранной группы или узла. Если выключено, автоматически переключаться на другие регионы или узлы по задержке.';
+
+  @override
+  String get smartDeprioritizeNode => 'Понизить приоритет узла';
 }

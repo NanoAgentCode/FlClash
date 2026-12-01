@@ -30,6 +30,7 @@ A multi-platform proxy client based on ClashMeta. Simple to use, open source and
 - **mihomo (Clash.Meta) core** with rule routing, proxy groups, latency tests, system proxy and TUN mode.
 - **Profiles** from a subscription link or a file, with a built-in editor, override scripts, and custom rules,
   proxies and proxy groups.
+- **Smart routing** combines inline nodes from selected subscriptions and assigns exits by traffic category.
 - **Live views** of connections, requests, DNS queries and logs.
 - **Material You design with Apple-style interaction**: dynamic color, light and dark themes, continuous corners,
   sheets that snap between heights, and layouts that adapt from phones to desktops.
@@ -86,6 +87,17 @@ and `flclash://` schemes work the same way.
 ```text
 clash://install-config?url=<URL-encoded subscription link>
 ```
+
+**Use smart routing.** Open Routing in the desktop sidebar or under Tools on mobile. Select the participating URL
+subscriptions and choose a default exit. Edit or drag categories to change match priority, and override a category's exit
+as needed. Open a region in the exit picker to choose a node or select the whole region for automatic selection by latency.
+Turn on the switch at the top of Routing and choose Save and apply. In Proxies, test latency under All nodes or choose an
+exit from a category's tab. The subscription editor and Routing share the participation setting.
+
+Smart routing takes effect in Rule mode. It uses the current profile's DNS and network settings when building the runtime
+configuration from the selected subscriptions. Disabling it restores the current profile's routing rules and proxy groups.
+A failed apply keeps the last accepted configuration. The initial pool includes inline nodes from URL subscriptions.
+Use the original profile configuration for external `proxy-providers`.
 
 **Automate on Android.** Tasker, MacroDroid and similar apps can start, stop or toggle the proxy by starting an
 activity with one of these actions:

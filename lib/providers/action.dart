@@ -9,6 +9,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/macos_update.dart';
 import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/common/release_asset.dart';
+import 'package:fl_clash/common/smart_routing.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -29,6 +30,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'actions/common.dart';
 part 'actions/setup.dart';
+part 'actions/smart_routing.dart';
 part 'actions/backup.dart';
 part 'actions/core.dart';
 part 'actions/system.dart';

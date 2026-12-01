@@ -92,6 +92,15 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   void changeProxyDebounce(String groupName, String proxyName) {
+    final routing = ref.read(smartRoutingStatusProvider).applied;
+    if (routing != null &&
+        (groupName == smartNodePoolGroup ||
+            routing.categories.any(
+              (category) => category.group == groupName,
+            ))) {
+      unawaited(changeProxy(groupName: groupName, proxyName: proxyName));
+      return;
+    }
     _pendingSelectedRollback.putIfAbsent(
       groupName,
       () => _currentSelectedName(groupName),
@@ -123,9 +132,7 @@ class ProxiesAction extends _$ProxiesAction {
           final testUrl = ref.read(
             patchClashConfigProvider.select((state) => state.testUrl),
           );
-          final selectedMap = ref.read(
-            currentProfileProvider.select((state) => state?.selectedMap ?? {}),
-          );
+          final selectedMap = ref.read(selectedMapProvider);
           try {
             return await _core.getProxiesGroups(
               selectedMap: selectedMap,
@@ -156,6 +163,8 @@ class ProxiesAction extends _$ProxiesAction {
 
   void updateCurrentGroupName(String groupName) {
     final profile = ref.read(currentProfileProvider);
+    final routing = ref.read(smartRoutingStatusProvider).applied;
+    if (routing != null && groupName != GroupName.GLOBAL.name) return;
     if (profile == null || profile.currentGroupName == groupName) return;
     ref
         .read(profilesProvider.notifier)
@@ -179,6 +188,42 @@ class ProxiesAction extends _$ProxiesAction {
     required String groupName,
     required String proxyName,
   }) async {
+    final routing = ref.read(smartRoutingStatusProvider).applied;
+    if (routing != null) {
+      if (groupName == smartNodePoolGroup) return;
+      final category = routing.categories
+          .where((item) => item.group == groupName)
+          .firstOrNull;
+      if (category != null) {
+        if (category.isDirect) return;
+        try {
+          await ref.read(setupActionProvider.notifier).saveSmartRouting((
+            state,
+          ) {
+            if (!state.enabled) return state;
+            final normalized = switch (smartRegionCodeOfExit(proxyName)) {
+              final region? => smartRegionExitId(region),
+              null => proxyName.isEmpty ? null : proxyName,
+            };
+            return state.copyWith(
+              categories: [
+                for (final item in state.categories)
+                  if (item.id == category.id)
+                    item.copyWith(exitId: normalized)
+                  else
+                    item,
+              ],
+            );
+          });
+        } catch (error) {
+          dialogs.showBanner(
+            smartRoutingError(error, currentAppLocalizations),
+            level: BannerLevel.error,
+          );
+        }
+        return;
+      }
+    }
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final rollbackName =
         _pendingSelectedRollback.remove(groupName) ??

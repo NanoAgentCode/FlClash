@@ -938,6 +938,7 @@ _PatchClashConfig _$PatchClashConfigFromJson(Map<String, dynamic> json) =>
       geoAutoUpdate: json['geo-auto-update'] as bool? ?? true,
       geoUpdateInterval: (json['geo-update-interval'] as num?)?.toInt() ?? 24,
       testUrl: json['test-url'] as String? ?? defaultTestUrl,
+      tolerance: (json['tolerance'] as num?)?.toInt() ?? 150,
       generalOverrideKeys: json['general-override-keys'] == null
           ? const {}
           : _generalOverrideKeysFromJson(json['general-override-keys'] as List),
@@ -986,6 +987,7 @@ Map<String, dynamic> _$PatchClashConfigToJson(_PatchClashConfig instance) =>
       'geo-auto-update': instance.geoAutoUpdate,
       'geo-update-interval': instance.geoUpdateInterval,
       'test-url': instance.testUrl,
+      'tolerance': instance.tolerance,
       'general-override-keys': instance.generalOverrideKeys
           .map((e) => _$GeneralOverrideKeyEnumMap[e]!)
           .toList(),
@@ -1029,6 +1031,7 @@ const _$ExternalControllerStatusEnumMap = {
 
 const _$GeneralOverrideKeyEnumMap = {
   GeneralOverrideKey.testUrl: 'test-url',
+  GeneralOverrideKey.tolerance: 'tolerance',
   GeneralOverrideKey.unifiedDelay: 'unified-delay',
   GeneralOverrideKey.tcpConcurrent: 'tcp-concurrent',
   GeneralOverrideKey.ipv6: 'ipv6',

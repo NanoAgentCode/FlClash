@@ -71,6 +71,12 @@ class ProfilesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final routing = ref.watch(
+      smartRoutingStatusProvider.select((state) => state.applied),
+    );
+    if (routing != null) {
+      return _SmartRoutingHitCard(routing: routing);
+    }
     final density = DashboardDensityScope.of(context);
     final mobile = !density.isDesktop;
     final compact = density.isCompact;
@@ -443,4 +449,160 @@ class _WavyProgressPainter extends CustomPainter {
       oldDelegate.value != value ||
       oldDelegate.active != active ||
       oldDelegate.track != track;
+}
+
+class _SmartRoutingHitCard extends ConsumerWidget {
+  const _SmartRoutingHitCard({required this.routing});
+
+  final SmartRoutingSettings routing;
+
+  void _openRouting(WidgetRef ref) {
+    ref.read(currentPageLabelProvider.notifier).value = PageLabel.routing;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final density = DashboardDensityScope.of(context);
+    final mobile = !density.isDesktop;
+    final l10n = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final trackColor = DashboardColors.of(context).tone2;
+    ref.watch(requestsProvider.select((log) => log.revision));
+    final requests = ref.read(requestsProvider).list;
+    final byGroup = <String, String>{
+      for (final category in routing.categories) ...{
+        category.group: category.id,
+        category.guardGroup: category.id,
+      },
+    };
+    final directId = routing.categories
+        .where((item) => item.isDirect)
+        .firstOrNull
+        ?.id;
+    final counts = <String, int>{
+      for (final category in routing.categories) category.id: 0,
+    };
+    var total = 0;
+    for (final item in requests) {
+      String? matched;
+      for (final hop in item.chains) {
+        if (byGroup[hop] case final id?) {
+          matched = id;
+          break;
+        }
+      }
+      if (matched == null &&
+          directId != null &&
+          item.chains.contains('DIRECT')) {
+        matched = directId;
+      }
+      if (matched != null) {
+        counts[matched] = (counts[matched] ?? 0) + 1;
+        total++;
+      }
+    }
+    final entries = [
+      for (final category in routing.categories)
+        (
+          label: category.label(l10n),
+          count: counts[category.id] ?? 0,
+          share: total == 0 ? 0.0 : (counts[category.id] ?? 0) / total,
+        ),
+    ]..sort((a, b) => b.count.compareTo(a.count));
+
+    final nameStyle = AppTextStyle.footnote.of(context);
+    final percentStyle = AppTextStyle.footnote
+        .of(context)
+        .toTabular
+        .copyWith(color: colorScheme.onSurfaceVariant);
+
+    Widget list = PrismListView(
+      shrinkWrap: mobile,
+      padding: EdgeInsets.zero,
+      gap: 8,
+      itemCount: entries.length,
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 3,
+          children: [
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Text(
+                    entry.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: nameStyle,
+                  ),
+                ),
+                Text(_percentOf(entry.share), style: percentStyle),
+              ],
+            ),
+            SizedBox(
+              height: 4,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: trackColor,
+                  shape: AppShape.full,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FractionallySizedBox(
+                    widthFactor: entry.share,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: colorScheme.primary,
+                        shape: AppShape.full,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (mobile) {
+      list = ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 140),
+        child: list,
+      );
+    }
+
+    return DashboardCard(
+      semanticLabel: l10n.smartRoute,
+      onTap: mobile ? () => _openRouting(ref) : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
+        children: [
+          DashboardCardHeader(
+            glyph: AppGlyphs.split,
+            title: l10n.smartRoute,
+            chevron: mobile,
+            trailing: [
+              if (!mobile)
+                Transform.translate(
+                  offset: const Offset(8, 0),
+                  child: DashboardIconButton(
+                    glyph: AppGlyphs.chevronForward,
+                    tooltip: l10n.details(l10n.smartRoute),
+                    onPressed: () => _openRouting(ref),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: mobile ? 10 : 8),
+          if (mobile) list else Expanded(child: list),
+        ],
+      ),
+    );
+  }
 }

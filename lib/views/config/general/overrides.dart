@@ -3,6 +3,7 @@ part of '../general.dart';
 extension on GeneralOverrideKey {
   String label(AppLocalizations l) => switch (this) {
     GeneralOverrideKey.testUrl => l.testUrl,
+    GeneralOverrideKey.tolerance => l.tolerance,
     GeneralOverrideKey.unifiedDelay => l.unifiedDelay,
     GeneralOverrideKey.tcpConcurrent => l.tcpConcurrent,
     GeneralOverrideKey.ipv6 => 'IPv6',
@@ -69,6 +70,12 @@ class _GeneralOverrideSpec
           maxLength: TextInputLimits.url,
           validator: _validateTestUrl,
           allowEmpty: false,
+        ),
+        GeneralOverrideKey.tolerance => NumberOverrideField(
+          (config) => config.tolerance,
+          (config, value) => config.copyWith(tolerance: value),
+          min: 0,
+          max: 65535,
         ),
         GeneralOverrideKey.unifiedDelay => ToggleOverrideField(
           (config) => config.unifiedDelay,

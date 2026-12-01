@@ -36,6 +36,12 @@ class Navigation implements NavigationPort {
             : [NavigationItemMode.desktop, NavigationItemMode.moreFull],
       ),
       NavigationItem(
+        glyph: AppGlyphs.split,
+        label: PageLabel.routing,
+        builder: (_) => const SmartRoutingView(),
+        modes: [NavigationItemMode.desktop, NavigationItemMode.more],
+      ),
+      NavigationItem(
         glyph: AppGlyphs.profiles,
         label: PageLabel.profiles,
         builder: (_) => const ProfilesView(),

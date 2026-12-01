@@ -417,6 +417,21 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
         .map((item) => item.definition)
         .toList();
   }
+  if (realPatchConfig.generalOverrideKeys.contains(
+        GeneralOverrideKey.tolerance,
+      ) &&
+      rawConfig['proxy-groups'] is List) {
+    rawConfig['proxy-groups'] = [
+      for (final group in rawConfig['proxy-groups'] as List)
+        if (group is Map && group['type'] == 'url-test')
+          {
+            ...Map<String, dynamic>.from(group),
+            'tolerance': realPatchConfig.tolerance,
+          }
+        else
+          group,
+    ];
+  }
   final mitmRules = mitm.exits.isEmpty
       ? mitm.rules
       : mitmRulesWithExits(

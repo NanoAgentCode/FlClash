@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -187,7 +188,13 @@ void main() {
     );
 
     await tester.enterText(interval, '');
-    await tester.tap(find.byType(Switch));
+    final autoUpdateRow = find.ancestor(
+      of: find.text('Auto update'),
+      matching: find.byType(FormRow),
+    );
+    await tester.tap(
+      find.descendant(of: autoUpdateRow, matching: find.byType(Switch)),
+    );
     await tester.pump();
     await tester.tap(find.byTooltip('Save'));
     await tester.pump();

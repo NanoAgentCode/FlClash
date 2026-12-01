@@ -4161,4 +4161,185 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get smartRouting => '스마트 라우팅';
+
+  @override
+  String get smartRoute => '라우팅';
+
+  @override
+  String get smartParticipants => '참여 구독';
+
+  @override
+  String get smartParticipate => '스마트 라우팅에 포함';
+
+  @override
+  String get smartPool => '노드 풀';
+
+  @override
+  String get smartAllNodes => '모든 노드';
+
+  @override
+  String get smartDefaultExit => '기본 출구';
+
+  @override
+  String get smartInherit => '기본 출구 사용';
+
+  @override
+  String get smartChooseExit => '출구 선택';
+
+  @override
+  String get smartDevNetwork => '개발자 네트워크';
+
+  @override
+  String get smartAi => 'AI 서비스';
+
+  @override
+  String get smartStreaming => '스트리밍';
+
+  @override
+  String get smartDevelopment => '개발';
+
+  @override
+  String get smartOther => '기타 트래픽';
+
+  @override
+  String get smartAddCategory => '분류 추가';
+
+  @override
+  String get smartRuleKind => '일치 유형';
+
+  @override
+  String get smartSuffix => '도메인 접미사';
+
+  @override
+  String get smartKeyword => '도메인 키워드';
+
+  @override
+  String get smartSaveApply => '저장 및 적용';
+
+  @override
+  String get smartModeInactive => '현재 모드에서는 스마트 라우팅이 적용되지 않습니다.';
+
+  @override
+  String get smartPending => '변경 사항이 아직 적용되지 않았습니다.';
+
+  @override
+  String get smartInvalidCategory => '비어 있지 않은 고유한 분류 이름을 입력하세요.';
+
+  @override
+  String get smartInvalidRule => '일치 조건의 형식을 확인하세요.';
+
+  @override
+  String get smartEmptyPool => '사용 가능한 노드가 있는 URL 구독을 선택하세요.';
+
+  @override
+  String get smartInvalidExit => '노드 풀에서 사용 가능한 출구를 선택하세요.';
+
+  @override
+  String get smartSourceUnavailable => '구독 노드를 읽을 수 없습니다.';
+
+  @override
+  String get smartDialerUnavailable => '노드가 구독 내 인라인 노드에 속하지 않는 출구에 의존합니다.';
+
+  @override
+  String get smartDnsConflict => '노드 DNS 정책이 충돌합니다.';
+
+  @override
+  String get smartApplyFailed => '라우팅 전략을 적용할 수 없습니다.';
+
+  @override
+  String get smartRegionJp => '일본';
+
+  @override
+  String get smartRegionUs => '미국';
+
+  @override
+  String get smartRegionSg => '싱가포르';
+
+  @override
+  String get smartRegionHk => '홍콩';
+
+  @override
+  String get smartRegionTw => '대만';
+
+  @override
+  String get smartRegionCn => '중국';
+
+  @override
+  String get smartRegionKr => '대한민국';
+
+  @override
+  String get smartRegionGb => '영국';
+
+  @override
+  String get smartRegionDe => '독일';
+
+  @override
+  String get smartRegionFr => '프랑스';
+
+  @override
+  String get smartRegionCa => '캐나다';
+
+  @override
+  String get smartRegionAu => '호주';
+
+  @override
+  String get smartRegionNl => '네덜란드';
+
+  @override
+  String get smartRegionIn => '인도';
+
+  @override
+  String get smartRegionMy => '말레이시아';
+
+  @override
+  String get smartRegionTh => '태국';
+
+  @override
+  String get smartRegionVn => '베트남';
+
+  @override
+  String get smartRegionId => '인도네시아';
+
+  @override
+  String get smartRegionPh => '필리핀';
+
+  @override
+  String get smartRegionRu => '러시아';
+
+  @override
+  String get smartRegionCh => '스위스';
+
+  @override
+  String get smartRegionTr => '튀르키예';
+
+  @override
+  String get smartRegionAe => '아랍에미리트';
+
+  @override
+  String get smartRegionBr => '브라질';
+
+  @override
+  String get smartRegionMo => '마카오';
+
+  @override
+  String get smartUnknownRegion => '알 수 없는 지역';
+
+  @override
+  String get smartSelectRegion => '지역 전체 선택';
+
+  @override
+  String get smartRegionAutomatic => '지연 시간 기준 자동 선택';
+
+  @override
+  String get smartLockExit => '출구 잠금';
+
+  @override
+  String get smartLockExitDesc =>
+      '켜면 선택한 그룹이나 노드를 사용할 수 없을 때 연결을 거부합니다. 끄면 지연 시간순으로 다른 지역이나 노드로 자동 전환합니다.';
+
+  @override
+  String get smartDeprioritizeNode => '노드 우선순위 낮추기';
 }

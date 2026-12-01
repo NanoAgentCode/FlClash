@@ -136,13 +136,36 @@ func loadSetupConfig(params *SetupParams) (*config.Config, error) {
 	return loadConfig(path)
 }
 
+func acceptCandidateConfig(path string) (*config.Config, error) {
+	candidate := filepath.Join(filepath.Dir(path), "smart-routing-candidate.yaml")
+	cfg, err := loadConfig(candidate)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.Rename(candidate, path); err != nil {
+		return nil, err
+	}
+	scheduleReclaimOwnership()
+	return cfg, nil
+}
+
 func applyConfig(params *SetupParams) error {
 	runtime.GC()
 	configMu.Lock()
 	defer configMu.Unlock()
 
-	applyOptions(params.Options)
-	cfg, err := loadSetupConfig(params)
+	var cfg *config.Config
+	var err error
+	if params.Candidate {
+		cfg, err = acceptCandidateConfig(runningConfigPath())
+		if err != nil {
+			return &MethodError{Code: "config_candidate_rejected", Message: err.Error()}
+		}
+		applyOptions(params.Options)
+	} else {
+		applyOptions(params.Options)
+		cfg, err = loadSetupConfig(params)
+	}
 	if err != nil {
 		// The fallback is what keeps the listeners serving while the host
 		// reports the error, but it applies a config with no proxies in it.

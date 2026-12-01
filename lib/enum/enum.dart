@@ -377,6 +377,7 @@ enum TunOverrideKey with OverrideKey {
 @JsonEnum(valueField: 'path')
 enum GeneralOverrideKey with OverrideKey {
   testUrl('test-url'),
+  tolerance('tolerance'),
   unifiedDelay('unified-delay'),
   tcpConcurrent('tcp-concurrent'),
   ipv6('ipv6'),
@@ -558,6 +559,7 @@ enum PageLabel {
   requests,
   resources,
   dns,
+  routing,
 }
 
 enum RuleAction {

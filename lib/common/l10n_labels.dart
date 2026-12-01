@@ -1,4 +1,7 @@
+import 'package:fl_clash/common/smart_routing.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/models/smart_routing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 
@@ -10,6 +13,7 @@ extension PageLabelL10n on PageLabel {
     return switch (this) {
       PageLabel.dashboard => appLocalizations.dashboard,
       PageLabel.proxies => appLocalizations.proxies,
+      PageLabel.routing => appLocalizations.smartRoute,
       PageLabel.profiles => appLocalizations.profiles,
       PageLabel.tools => appLocalizations.tools,
       PageLabel.logs => appLocalizations.logs,
@@ -18,6 +22,73 @@ extension PageLabelL10n on PageLabel {
       PageLabel.dns => appLocalizations.dnsQueries,
     };
   }
+}
+
+Map<String, String> smartCategoryLabels(AppLocalizations l10n) => {
+  'developer-network': l10n.smartDevNetwork,
+  'ai': l10n.smartAi,
+  'streaming': l10n.smartStreaming,
+  'development': l10n.smartDevelopment,
+  'direct': l10n.direct,
+  'other': l10n.smartOther,
+};
+
+extension SmartCategoryLabel on SmartCategory {
+  String label(AppLocalizations l10n) =>
+      name ?? smartCategoryLabels(l10n)[id] ?? id;
+}
+
+String smartRegionLabel(AppLocalizations l10n, String? region) =>
+    switch (region) {
+      null => l10n.smartUnknownRegion,
+      'JP' => l10n.smartRegionJp,
+      'US' => l10n.smartRegionUs,
+      'SG' => l10n.smartRegionSg,
+      'HK' => l10n.smartRegionHk,
+      'TW' => l10n.smartRegionTw,
+      'CN' => l10n.smartRegionCn,
+      'KR' => l10n.smartRegionKr,
+      'GB' => l10n.smartRegionGb,
+      'DE' => l10n.smartRegionDe,
+      'FR' => l10n.smartRegionFr,
+      'CA' => l10n.smartRegionCa,
+      'AU' => l10n.smartRegionAu,
+      'NL' => l10n.smartRegionNl,
+      'IN' => l10n.smartRegionIn,
+      'MY' => l10n.smartRegionMy,
+      'TH' => l10n.smartRegionTh,
+      'VN' => l10n.smartRegionVn,
+      'ID' => l10n.smartRegionId,
+      'PH' => l10n.smartRegionPh,
+      'RU' => l10n.smartRegionRu,
+      'CH' => l10n.smartRegionCh,
+      'TR' => l10n.smartRegionTr,
+      'AE' => l10n.smartRegionAe,
+      'BR' => l10n.smartRegionBr,
+      'MO' => l10n.smartRegionMo,
+      final code => code,
+    };
+
+String? smartRegionExitLabel(AppLocalizations l10n, String? exitId) {
+  final region = smartRegionCodeOfExit(exitId);
+  if (region == null) return null;
+  return '${smartRegionLabel(l10n, region)} · ${l10n.smartRegionAutomatic}';
+}
+
+String smartRoutingError(Object error, AppLocalizations l10n) {
+  if (error is! SmartRoutingException) {
+    return userFacingErrorMessage(error, l10n);
+  }
+  final message = switch (error.issue) {
+    SmartIssue.category => l10n.smartInvalidCategory,
+    SmartIssue.rule => l10n.smartInvalidRule,
+    SmartIssue.emptyPool => l10n.smartEmptyPool,
+    SmartIssue.exit => l10n.smartInvalidExit,
+    SmartIssue.source => l10n.smartSourceUnavailable,
+    SmartIssue.dialer => l10n.smartDialerUnavailable,
+    SmartIssue.dns => l10n.smartDnsConflict,
+  };
+  return error.detail.isEmpty ? message : '$message ${error.detail}';
 }
 
 extension UpdateChannelL10n on UpdateChannel {

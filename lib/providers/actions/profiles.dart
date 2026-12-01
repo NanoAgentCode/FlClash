@@ -40,6 +40,12 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> deleteProfile(int id) async {
     await ref.read(profilesProvider.notifier).del(id);
     await clearEffect(id);
+    final routing = ref.read(smartRoutingProvider);
+    if (routing.enabled && routing.profileIds.contains(id)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
     final currentProfileId = ref.read(currentProfileIdProvider);
     if (currentProfileId == id) {
       final profiles = ref.read(profilesProvider);
@@ -48,7 +54,9 @@ class ProfilesAction extends _$ProfilesAction {
         ref.read(currentProfileIdProvider.notifier).value = updateId;
       } else {
         ref.read(currentProfileIdProvider.notifier).value = null;
-        unawaited(ref.read(setupActionProvider.notifier).setRunning(false));
+        if (!routing.enabled) {
+          unawaited(ref.read(setupActionProvider.notifier).setRunning(false));
+        }
       }
     }
   }
@@ -78,7 +86,17 @@ class ProfilesAction extends _$ProfilesAction {
   }
 
   void putProfile(Profile profile) {
+    final previous = ref.read(profilesProvider).getProfile(profile.id);
     ref.read(profilesProvider.notifier).put(profile);
+    final routing = ref.read(smartRoutingProvider);
+    if (routing.enabled &&
+        routing.profileIds.contains(profile.id) &&
+        (previous?.scriptId != profile.scriptId ||
+            previous?.lastUpdateDate != profile.lastUpdateDate)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
     if (ref.read(currentProfileIdProvider) != null) return;
     ref.read(currentProfileIdProvider.notifier).value = profile.id;
   }
@@ -177,7 +195,9 @@ class ProfilesAction extends _$ProfilesAction {
         lastUpdateDate: updated.lastUpdateDate,
       );
       ref.read(profilesProvider.notifier).put(newProfile);
-      if (profile.id == ref.read(currentProfileIdProvider)) {
+      final routing = ref.read(smartRoutingProvider);
+      if (profile.id == ref.read(currentProfileIdProvider) ||
+          (routing.enabled && routing.profileIds.contains(profile.id))) {
         ref
             .read(setupActionProvider.notifier)
             .applyProfileDebounce(silence: true);

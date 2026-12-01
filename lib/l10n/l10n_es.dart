@@ -4335,4 +4335,193 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get smartRouting => 'Enrutamiento inteligente';
+
+  @override
+  String get smartRoute => 'Enrutamiento';
+
+  @override
+  String get smartParticipants => 'Suscripciones participantes';
+
+  @override
+  String get smartParticipate => 'Incluir en el enrutamiento inteligente';
+
+  @override
+  String get smartPool => 'Conjunto de nodos';
+
+  @override
+  String get smartAllNodes => 'Todos los nodos';
+
+  @override
+  String get smartDefaultExit => 'Salida predeterminada';
+
+  @override
+  String get smartInherit => 'Usar la salida predeterminada';
+
+  @override
+  String get smartChooseExit => 'Elegir una salida';
+
+  @override
+  String get smartDevNetwork => 'Redes para desarrolladores';
+
+  @override
+  String get smartAi => 'Servicios de IA';
+
+  @override
+  String get smartStreaming => 'Streaming';
+
+  @override
+  String get smartDevelopment => 'Desarrollo';
+
+  @override
+  String get smartOther => 'Otro tráfico';
+
+  @override
+  String get smartAddCategory => 'Añadir categoría';
+
+  @override
+  String get smartRuleKind => 'Tipo de coincidencia';
+
+  @override
+  String get smartSuffix => 'Sufijo de dominio';
+
+  @override
+  String get smartKeyword => 'Palabra clave del dominio';
+
+  @override
+  String get smartSaveApply => 'Guardar y aplicar';
+
+  @override
+  String get smartModeInactive =>
+      'El enrutamiento inteligente está inactivo en este modo.';
+
+  @override
+  String get smartPending => 'Los cambios aún no se han aplicado.';
+
+  @override
+  String get smartInvalidCategory =>
+      'Usa un nombre de categoría único y no vacío.';
+
+  @override
+  String get smartInvalidRule => 'Comprueba el formato de la condición.';
+
+  @override
+  String get smartEmptyPool =>
+      'Selecciona una suscripción URL con nodos disponibles.';
+
+  @override
+  String get smartInvalidExit =>
+      'Elige una salida disponible del conjunto de nodos.';
+
+  @override
+  String get smartSourceUnavailable =>
+      'No se pudieron leer los nodos de la suscripción.';
+
+  @override
+  String get smartDialerUnavailable =>
+      'Un nodo depende de una salida ajena a los nodos integrados de su suscripción.';
+
+  @override
+  String get smartDnsConflict =>
+      'Las políticas DNS de los nodos entran en conflicto.';
+
+  @override
+  String get smartApplyFailed =>
+      'No se pudo aplicar la estrategia de enrutamiento.';
+
+  @override
+  String get smartRegionJp => 'Japón';
+
+  @override
+  String get smartRegionUs => 'Estados Unidos';
+
+  @override
+  String get smartRegionSg => 'Singapur';
+
+  @override
+  String get smartRegionHk => 'Hong Kong';
+
+  @override
+  String get smartRegionTw => 'Taiwán';
+
+  @override
+  String get smartRegionCn => 'China';
+
+  @override
+  String get smartRegionKr => 'Corea del Sur';
+
+  @override
+  String get smartRegionGb => 'Reino Unido';
+
+  @override
+  String get smartRegionDe => 'Alemania';
+
+  @override
+  String get smartRegionFr => 'Francia';
+
+  @override
+  String get smartRegionCa => 'Canadá';
+
+  @override
+  String get smartRegionAu => 'Australia';
+
+  @override
+  String get smartRegionNl => 'Países Bajos';
+
+  @override
+  String get smartRegionIn => 'India';
+
+  @override
+  String get smartRegionMy => 'Malasia';
+
+  @override
+  String get smartRegionTh => 'Tailandia';
+
+  @override
+  String get smartRegionVn => 'Vietnam';
+
+  @override
+  String get smartRegionId => 'Indonesia';
+
+  @override
+  String get smartRegionPh => 'Filipinas';
+
+  @override
+  String get smartRegionRu => 'Rusia';
+
+  @override
+  String get smartRegionCh => 'Suiza';
+
+  @override
+  String get smartRegionTr => 'Turquía';
+
+  @override
+  String get smartRegionAe => 'Emiratos Árabes Unidos';
+
+  @override
+  String get smartRegionBr => 'Brasil';
+
+  @override
+  String get smartRegionMo => 'Macao';
+
+  @override
+  String get smartUnknownRegion => 'Región desconocida';
+
+  @override
+  String get smartSelectRegion => 'Seleccionar toda la región';
+
+  @override
+  String get smartRegionAutomatic => 'Selección automática por latencia';
+
+  @override
+  String get smartLockExit => 'Bloquear salida';
+
+  @override
+  String get smartLockExitDesc =>
+      'Rechaza las conexiones si el grupo o nodo elegido no está disponible. Si está desactivado, cambia automáticamente a otras regiones o nodos por latencia.';
+
+  @override
+  String get smartDeprioritizeNode => 'Bajar prioridad del nodo';
 }

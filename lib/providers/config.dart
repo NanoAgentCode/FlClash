@@ -1,6 +1,8 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/smart_routing.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/config.g.dart';
@@ -101,6 +103,30 @@ class _PatchClashConfig extends _$PatchClashConfig
   }
 }
 
+@Riverpod(keepAlive: true)
+class SmartRouting extends _$SmartRouting with AutoDisposeNotifierMixin {
+  @override
+  SmartRoutingSettings build() => const SmartRoutingSettings();
+}
+
+typedef SmartRoutingStatusData = ({
+  SmartRoutingSettings? applied,
+  List<SmartNode> nodes,
+  String? error,
+});
+
+@Riverpod(keepAlive: true)
+class SmartRoutingStatus extends _$SmartRoutingStatus
+    with AutoDisposeNotifierMixin {
+  @override
+  SmartRoutingStatusData build() => (applied: null, nodes: [], error: null);
+}
+
+final smartRoutingNodeIndexProvider = Provider<Map<String, SmartNode>>((ref) {
+  final nodes = ref.watch(smartRoutingStatusProvider).nodes;
+  return {for (final node in nodes) node.id: node};
+});
+
 @riverpod
 class ExcludeSSIDs extends _$ExcludeSSIDs with AutoDisposeNotifierMixin {
   @override
@@ -134,6 +160,7 @@ Config _config(Ref ref) {
     proxiesStyleProps: proxiesStyleProps,
     patchClashConfig: patchClashConfig,
     excludeSSIDs: excludeSSIDs,
+    smartRouting: ref.watch(smartRoutingProvider),
   );
 }
 
@@ -151,6 +178,7 @@ void writeConfig(Ref ref, Config config) {
   ref.read(patchClashConfigProvider.notifier).value = config.patchClashConfig
       .ensureControllerSecret();
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
+  ref.read(smartRoutingProvider.notifier).value = config.smartRouting;
 }
 
 List<Override> buildConfigOverrides(Config config) {
@@ -172,5 +200,6 @@ List<Override> buildConfigOverrides(Config config) {
       (_, _) => config.patchClashConfig,
     ),
     excludeSSIDsProvider.overrideWithBuild((_, _) => config.excludeSSIDs),
+    smartRoutingProvider.overrideWithBuild((_, _) => config.smartRouting),
   ];
 }

@@ -474,6 +474,12 @@ class SetupAction extends _$SetupAction {
 
   /// Whether the Core runs what the current profile and settings make now.
   Future<bool> inputsApplied() async {
+    final routing = ref.read(smartRoutingProvider);
+    final routingStatus = ref.read(smartRoutingStatusProvider);
+    if (routing.enabled &&
+        (routingStatus.applied != routing || routingStatus.error != null)) {
+      return false;
+    }
     final applied = _appliedInputs;
     if (applied == null) {
       return false;
@@ -494,10 +500,67 @@ class SetupAction extends _$SetupAction {
         );
   }
 
-  // False means building the profile, the config write, or the Core setup
-  // step failed; a profile that fails to build is still pushed to the Core
-  // as the empty config so it never keeps serving the previous one.
-  // authorizeCore failures still throw.
+  Future<void> saveSmartRouting(
+    SmartRoutingSettings Function(SmartRoutingSettings) edit,
+  ) {
+    return _setupScheduler.run(() async {
+      final settings = ref.read(smartRoutingProvider);
+      final next = edit(settings);
+      if (settings == next &&
+          ref.read(smartRoutingStatusProvider).error == null) {
+        return;
+      }
+      if (settings.enabled ||
+          next.enabled ||
+          ref.read(smartRoutingStatusProvider).applied != null) {
+        final result = await _setupConfig(
+          silence: true,
+          force: true,
+          candidateRouting: next,
+          onUpdated: _refreshAppliedGroups,
+        );
+        if (result != _SetupTaskResult.completed) {
+          throw MessageException(
+            ref.read(smartRoutingStatusProvider).error ??
+                currentAppLocalizations.smartApplyFailed,
+          );
+        }
+      } else {
+        final nodes = await compute(
+          smartNodes,
+          await _smartSources(ref, next.profileIds),
+        );
+        validateSmartRouting(
+          next,
+          nodes,
+          smartCategoryLabels(currentAppLocalizations),
+        );
+        ref.read(smartRoutingStatusProvider.notifier).value = (
+          applied: null,
+          nodes: [],
+          error: null,
+        );
+      }
+      ref.read(smartRoutingProvider.notifier).value = next;
+    });
+  }
+
+  Future<void> _refreshAppliedGroups() async {
+    await ref.read(proxiesActionProvider.notifier).updateGroups();
+    await ref.read(providersProvider.notifier).syncProviders();
+  }
+
+  void _noteRoutingError(Object error) {
+    final status = ref.read(smartRoutingStatusProvider);
+    ref.read(smartRoutingStatusProvider.notifier).value = (
+      applied: status.applied,
+      nodes: status.nodes,
+      error: smartRoutingError(error, currentAppLocalizations),
+    );
+  }
+
+  // A failed ordinary profile still pushes the Core default. Smart routing
+  // keeps the accepted configuration until its candidate is ready.
   Future<bool> applyProfile({
     bool silence = false,
     bool force = false,
@@ -521,10 +584,7 @@ class SetupAction extends _$SetupAction {
         force: force,
         silence: silence,
         preloadInvoke: preloadInvoke,
-        onUpdated: () async {
-          await ref.read(proxiesActionProvider.notifier).updateGroups();
-          await ref.read(providersProvider.notifier).syncProviders();
-        },
+        onUpdated: _refreshAppliedGroups,
       );
     });
     if (result != _SetupTaskResult.handoffToCoreRestart) {
@@ -829,7 +889,15 @@ class SetupAction extends _$SetupAction {
     bool silence = false,
     Future<void> Function()? preloadInvoke,
     FutureOr Function()? onUpdated,
+    SmartRoutingSettings? candidateRouting,
   }) async {
+    final savedRouting = ref.read(smartRoutingProvider);
+    final routing = candidateRouting ?? savedRouting;
+    final transactional =
+        routing.enabled ||
+        savedRouting.enabled ||
+        ref.read(smartRoutingStatusProvider).applied != null;
+    SmartCompilation? compilation;
     var profile = ref.read(currentProfileProvider) ?? recoverMissingProfile();
     // A refresh failure is surfaced by safeRun; setup keeps the old profile.
     final nextProfile = await globalState.safeRun(
@@ -852,12 +920,79 @@ class SetupAction extends _$SetupAction {
     final networkSetting = ref.read(networkSettingProvider);
     SetupState? setupState;
     final realProfile = await globalState.safeRun(() async {
-      final state = await ref.read(setupStateProvider(profile?.id).future);
-      setupState = state;
-      return getProfile(setupState: state, patchConfig: realPatchConfig);
+      try {
+        final state = await ref.read(setupStateProvider(profile?.id).future);
+        setupState = state;
+        final baseline = await getProfile(
+          setupState: state,
+          patchConfig: realPatchConfig,
+        );
+        if (!routing.enabled) return baseline;
+        final sources = await _smartSources(ref, routing.profileIds);
+        final globalRules = await ref
+            .read(globalRulesProvider.future)
+            .catchError((_) => const <Rule>[]);
+        final fallbackCategory = routing.categories
+            .where((item) => item.isFallback)
+            .firstOrNull;
+        final defaultRuleTarget = fallbackCategory?.group ?? smartNodePoolGroup;
+        final validTargets = {
+          ...RuleTarget.ruleTargets,
+          smartNodePoolGroup,
+          for (final category in routing.categories) category.group,
+        };
+        final extraRules = [
+          for (final rule in globalRules)
+            (rule.ruleTarget != null && validTargets.contains(rule.ruleTarget)
+                    ? rule
+                    : rule.copyWith(ruleTarget: defaultRuleTarget))
+                .rawValue,
+        ];
+        final compiled = await compute(compileSmartRouting, (
+          settings: routing,
+          sources: sources,
+          baseline: baseline.yaml,
+          testUrl: realPatchConfig.testUrl,
+          labels: smartCategoryLabels(currentAppLocalizations),
+          tolerance:
+              realPatchConfig.generalOverrideKeys.contains(
+                GeneralOverrideKey.tolerance,
+              )
+              ? realPatchConfig.tolerance
+              : null,
+          timeout: ref.read(appSettingProvider).delayTestTimeout,
+          extraRules: extraRules,
+        ));
+        compilation = compiled;
+        return (
+          yaml: compiled.yaml,
+          md5: compiled.yaml.toMd5(),
+          counts: (
+            groups: compiled.groups,
+            proxies: compiled.nodes.length,
+            rules: compiled.rules,
+          ),
+          base: null,
+        );
+      } catch (error) {
+        if (transactional) _noteRoutingError(error);
+        rethrow;
+      }
     }, title: 'build profile');
     final profileFailed = realProfile == null;
-    final setupParams = _setupParams.copyWith(base: realProfile?.base);
+    if (transactional && profileFailed) {
+      return candidateRouting == null &&
+              await _resumeSmartRouting(routing, preloadInvoke, onUpdated)
+          ? _SetupTaskResult.completed
+          : _SetupTaskResult.failed;
+    }
+    final setupParams = _setupParams.copyWith(
+      base: transactional ? null : realProfile?.base,
+      candidate: transactional,
+      selectedMap: transactional
+          ? compilation?.selections ?? profile?.selectedMap ?? const {}
+          : _setupParams.selectedMap,
+    );
     final inputs = switch (setupState) {
       final state? when !profileFailed => (
         state,
@@ -869,7 +1004,10 @@ class SetupAction extends _$SetupAction {
     };
     final yamlString = realProfile?.yaml ?? '';
     final yamlMd5 = realProfile?.md5 ?? '';
-    if (!profileFailed && yamlMd5 == globalState.lastConfigMd5 && !force) {
+    if (!transactional &&
+        !profileFailed &&
+        yamlMd5 == globalState.lastConfigMd5 &&
+        !force) {
       _appliedInputs = inputs;
       globalState.lastConfigCounts = realProfile.counts;
       await preloadInvoke?.call();
@@ -877,13 +1015,15 @@ class SetupAction extends _$SetupAction {
     }
     // Go answers a config it rejects by running its built-in default, which
     // has no proxies, so until this push succeeds no applied config is known.
-    _appliedInputs = null;
-    globalState.lastConfigMd5 = null;
-    globalState.lastConfigCounts = null;
+    if (!transactional) {
+      _appliedInputs = null;
+      globalState.lastConfigMd5 = null;
+      globalState.lastConfigCounts = null;
+    }
     if (system.isAndroid) {
       await ref.read(vpnOptionsProvider.future);
       await preferences.saveShareState(ref.read(sharedStateProvider));
-      await preferences.saveAppliedConfigMd5(null);
+      if (!transactional) await preferences.saveAppliedConfigMd5(null);
     }
     // Recaptured so _start's catch can roll back after safeRun swallows it.
     (Object, StackTrace)? handoffFailure;
@@ -891,7 +1031,14 @@ class SetupAction extends _$SetupAction {
     await globalState.loadingRun(
       () async {
         try {
-          if (setupParams.base == null) {
+          if (transactional) {
+            final candidate = File(await appPath.smartRoutingCandidatePath);
+            final base = realProfile?.base;
+            final yaml = base == null
+                ? yamlString
+                : await _core.buildProfile(base);
+            await candidate.writeAsStringAtomically(yaml);
+          } else if (setupParams.base == null) {
             final configFilePath = await appPath.configFilePath;
             await File(configFilePath).writeAsStringAtomically(yamlString);
           }
@@ -911,7 +1058,7 @@ class SetupAction extends _$SetupAction {
           try {
             await _core.setupConfig(
               params: setupParams,
-              preloadInvoke: preloadInvoke,
+              preloadInvoke: transactional ? null : preloadInvoke,
             );
           } on CoreMethodException catch (error) {
             if (error.code != 'config_rejected') {
@@ -923,10 +1070,23 @@ class SetupAction extends _$SetupAction {
           }
         } catch (e, s) {
           setupFailed = true;
+          if (transactional) _noteRoutingError(e);
           if (preloadInvoke != null) {
             handoffFailure = (e, s);
           }
           rethrow;
+        } finally {
+          if (transactional) {
+            await File(await appPath.smartRoutingCandidatePath).safeDelete();
+          }
+        }
+        if (transactional) {
+          final status = ref.read(smartRoutingStatusProvider.notifier);
+          status.value = (
+            applied: routing.enabled ? routing : null,
+            nodes: compilation?.nodes ?? const [],
+            error: null,
+          );
         }
         globalState.lastConfigMd5 = yamlMd5;
         ref.invalidate(activeRulesProvider);
@@ -934,6 +1094,9 @@ class SetupAction extends _$SetupAction {
             realProfile?.counts ?? configCountsOf(const {});
         _appliedInputs = inputs;
         if (system.isAndroid) {
+          if (transactional) {
+            await preferences.saveShareState(ref.read(sharedStateProvider));
+          }
           await preferences.saveAppliedConfigMd5(yamlMd5);
         }
         await onUpdated?.call();
@@ -942,12 +1105,58 @@ class SetupAction extends _$SetupAction {
       tag: !silence ? LoadingTag.proxies : null,
     );
     _lastPushDuration = pushWatch.elapsed;
+    if (setupFailed &&
+        candidateRouting == null &&
+        await _resumeSmartRouting(routing, preloadInvoke, onUpdated)) {
+      return _SetupTaskResult.completed;
+    }
     if (handoffFailure != null) {
       Error.throwWithStackTrace(handoffFailure!.$1, handoffFailure!.$2);
     }
     if (setupFailed || profileFailed) {
       return _SetupTaskResult.failed;
     }
+    if (transactional) await preloadInvoke?.call();
     return _SetupTaskResult.completed;
+  }
+
+  Future<bool> _resumeSmartRouting(
+    SmartRoutingSettings routing,
+    Future<void> Function()? preloadInvoke,
+    FutureOr Function()? onUpdated,
+  ) async {
+    if (!routing.enabled || globalState.lastConfigMd5 != null) return false;
+    final file = File(await appPath.configFilePath);
+    final recovered = await globalState.safeRun(() async {
+      if (!await file.exists()) return false;
+      final yaml = await file.readAsString();
+      final nodes = await compute(readSmartRoutingSnapshot, yaml);
+      if (nodes.isEmpty) return false;
+      final candidate = File(await appPath.smartRoutingCandidatePath);
+      await candidate.writeAsStringAtomically(yaml);
+      try {
+        await _core.setupConfig(
+          params: _setupParams.copyWith(
+            candidate: true,
+            selectedMap: routing.selections,
+          ),
+        );
+      } finally {
+        await candidate.safeDelete();
+      }
+      final status = ref.read(smartRoutingStatusProvider);
+      ref.read(smartRoutingStatusProvider.notifier).value = (
+        applied: routing,
+        nodes: nodes,
+        error: status.error,
+      );
+      globalState.lastConfigMd5 = yaml.toMd5();
+      ref.invalidate(activeRulesProvider);
+      await onUpdated?.call();
+      return true;
+    }, silence: true);
+    if (recovered != true) return false;
+    await preloadInvoke?.call();
+    return true;
   }
 }

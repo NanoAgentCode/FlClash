@@ -12,5 +12,6 @@ export 'profile.dart';
 export 'record_filter.dart';
 export 'references.dart';
 export 'rule_table.dart';
+export 'smart_routing.dart';
 export 'state.dart';
 export 'tracker_speed_sampler.dart';

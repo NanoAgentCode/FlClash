@@ -94,6 +94,7 @@ class BackupAction extends _$BackupAction {
     RestoreOption option, {
     String? stagingDirPath,
   }) async {
+    final previousRouting = ref.read(smartRoutingProvider);
     final configMap = data.configMap;
     final config = option == RestoreOption.onlyProfiles || configMap == null
         ? null
@@ -125,6 +126,11 @@ class BackupAction extends _$BackupAction {
     await _clearReplacedProviderCaches(previousProviders);
     await _clearOutdatedCompiledRuleSets(data.clashProviders);
     if (config == null) {
+      if (previousRouting.enabled && ref.read(initProvider)) {
+        ref
+            .read(setupActionProvider.notifier)
+            .applyProfileDebounce(silence: true);
+      }
       await _restoreMitmModules();
       return;
     }
@@ -141,6 +147,12 @@ class BackupAction extends _$BackupAction {
         ),
       ),
     );
+    if ((previousRouting.enabled || config.smartRouting.enabled) &&
+        ref.read(initProvider)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    }
     if (unusableMixedPort(configMap?['patchClashConfig']) case final value?) {
       dialogs.showMixedPortReset(value, config.patchClashConfig.mixedPort);
     }

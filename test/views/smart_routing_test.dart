@@ -1,0 +1,465 @@
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/smart_routing.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/ui.dart' show DecorationListItem, Switch;
+import 'package:fl_clash/views/routing/routing.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/test_app.dart';
+import '../helpers/test_profiles.dart';
+
+void main() {
+  testWidgets(
+    'failed first activation keeps the enabled draft and shows the reason',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          smartRoutingPoolProvider.overrideWith(
+            (ref) async => (nodes: <SmartNode>[], unavailable: <int>{}),
+          ),
+          setupActionProvider.overrideWith(_RejectRouting.new),
+        ],
+      );
+      globalState.container = container;
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(child: SmartRoutingView()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Participating subscriptions'), findsOneWidget);
+      expect(find.text('Incoming traffic'), findsNothing);
+      expect(find.text('Match order'), findsNothing);
+      expect(find.text('Smart routing'), findsNothing);
+      expect(find.text('Add category'), findsNothing);
+      final toggle = find.byType(Switch);
+      final add = find.byTooltip('Add category');
+      final save = find.byTooltip('Save');
+      expect(tester.widget<Switch>(toggle).semanticLabel, 'Smart routing');
+      expect(
+        tester.getCenter(toggle).dy,
+        closeTo(tester.getCenter(save).dy, 1),
+      );
+      expect(tester.getCenter(add).dy, closeTo(tester.getCenter(save).dy, 1));
+      expect(tester.getCenter(toggle).dx, lessThan(tester.getCenter(add).dx));
+      expect(tester.getCenter(add).dx, lessThan(tester.getCenter(save).dx));
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('test candidate rejected'), findsOneWidget);
+      expect(find.byTooltip('Save and apply'), findsOneWidget);
+      expect(tester.widget<Switch>(toggle).value, isTrue);
+      expect(container.read(smartRoutingProvider).enabled, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('toggling the routing switch saves without tapping save', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: <SmartNode>[], unavailable: <int>{}),
+        ),
+        setupActionProvider.overrideWith(_AcceptRouting.new),
+      ],
+    );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final toggle = find.byType(Switch);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(container.read(smartRoutingProvider).enabled, isTrue);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the compact routing toolbar opens the category form', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: <SmartNode>[], unavailable: <int>{}),
+        ),
+      ],
+    );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final add = find.byTooltip('Add category');
+    final addPosition = tester.getCenter(add);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(add), addPosition);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.text('Add category'), findsOneWidget);
+    expect(find.byType(EditableText), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('exit picker opens the preferred regions before larger groups', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final nodes = <SmartNode>[
+      for (final (index, name) in [
+        'Unknown node',
+        'FR-01',
+        'AU Sydney 01',
+        'Singapore 01',
+        '🇺🇸 West 01',
+        'JP日本高速01',
+        'Sydney 02',
+        'Australia 03',
+        'France 02',
+      ].indexed)
+        (id: 'node-$index', profileId: 1, name: name, source: 'Subscription A'),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        smartRoutingProvider.overrideWithBuild(
+          (_, _) => const SmartRoutingSettings(profileIds: {1}),
+        ),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: nodes, unavailable: <int>{}),
+        ),
+      ],
+    );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Default exit'));
+    await tester.pumpAndSettle();
+    expect(find.text('JP日本高速01'), findsNothing);
+    final regionPositions = [
+      for (final region in [
+        'Japan',
+        'United States',
+        'Singapore',
+        'Australia',
+        'France',
+        'Unknown region',
+      ])
+        tester.getTopLeft(find.text(region)).dy,
+    ];
+    expect(regionPositions, orderedEquals([...regionPositions]..sort()));
+    expect(find.text('3 · Nodes'), findsOneWidget);
+
+    await tester.tap(find.text('Japan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select entire region'));
+    await tester.pumpAndSettle();
+    expect(find.text('Japan · Auto select by latency'), findsOneWidget);
+
+    await tester.tap(find.text('Default exit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Japan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('JP日本高速01'));
+    await tester.pumpAndSettle();
+    expect(find.text('JP日本高速01 · Subscription A'), findsOneWidget);
+    expect(find.text('Unknown region'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('exit picker shows tested node delays sorted by latency', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final nodes = <SmartNode>[
+      (id: 'node-jp-1', profileId: 1, name: 'JP Timeout', source: 'Sub A'),
+      (id: 'node-jp-2', profileId: 1, name: 'JP Untested', source: 'Sub A'),
+      (id: 'node-jp-3', profileId: 1, name: 'JP Slow', source: 'Sub A'),
+      (id: 'node-jp-4', profileId: 1, name: 'JP Fast', source: 'Sub A'),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        smartRoutingProvider.overrideWithBuild(
+          (_, _) => const SmartRoutingSettings(profileIds: {1}),
+        ),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: nodes, unavailable: <int>{}),
+        ),
+        setupActionProvider.overrideWith(_AcceptRouting.new),
+      ],
+    );
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(
+          const Delay(name: 'node-jp-1', url: defaultTestUrl, value: -1),
+        );
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(
+          const Delay(name: 'node-jp-3', url: defaultTestUrl, value: 320),
+        );
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(
+          const Delay(name: 'node-jp-4', url: defaultTestUrl, value: 85),
+        );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Default exit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Japan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('85 ms'), findsOneWidget);
+    expect(find.text('320 ms'), findsOneWidget);
+    expect(find.text('Timeout'), findsOneWidget);
+    final regionRow = find.ancestor(
+      of: find.text('Select entire region'),
+      matching: find.byType(DecorationListItem),
+    );
+    expect(
+      find.descendant(of: regionRow, matching: find.byTooltip('Delay test')),
+      findsOneWidget,
+    );
+    final positions = [
+      for (final label in ['JP Fast', 'JP Slow', 'JP Untested', 'JP Timeout'])
+        tester.getTopLeft(find.text(label)).dy,
+    ];
+    expect(positions, orderedEquals([...positions]..sort()));
+
+    final fastRow = find.ancestor(
+      of: find.text('JP Fast'),
+      matching: find.byType(DecorationListItem),
+    );
+    await tester.tap(
+      find.descendant(
+        of: fastRow,
+        matching: find.byTooltip('Deprioritize node'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(container.read(smartRoutingProvider).deprioritizedNodeIds, {
+      'node-jp-4',
+    });
+    final blockedPositions = [
+      for (final label in ['JP Slow', 'JP Untested', 'JP Timeout', 'JP Fast'])
+        tester.getTopLeft(find.text(label)).dy,
+    ];
+    expect(blockedPositions, orderedEquals([...blockedPositions]..sort()));
+
+    await tester.tap(find.text('JP Fast'));
+    await tester.pumpAndSettle();
+    expect(container.read(smartRoutingProvider).defaultExitId, isNull);
+    expect(find.text('Select entire region'), findsOneWidget);
+    expect(find.text('JP Fast'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('failed node block reverts optimistic position and state', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final nodes = <SmartNode>[
+      (id: 'node-jp-1', profileId: 1, name: 'JP Slow', source: 'Sub A'),
+      (id: 'node-jp-2', profileId: 1, name: 'JP Fast', source: 'Sub A'),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        smartRoutingProvider.overrideWithBuild(
+          (_, _) => const SmartRoutingSettings(profileIds: {1}),
+        ),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: nodes, unavailable: <int>{}),
+        ),
+        setupActionProvider.overrideWith(_RejectRouting.new),
+      ],
+    );
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(
+          const Delay(name: 'node-jp-1', url: defaultTestUrl, value: 320),
+        );
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(
+          const Delay(name: 'node-jp-2', url: defaultTestUrl, value: 85),
+        );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Default exit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Japan'));
+    await tester.pumpAndSettle();
+
+    final fastRow = find.ancestor(
+      of: find.text('JP Fast'),
+      matching: find.byType(DecorationListItem),
+    );
+    await tester.tap(
+      find.descendant(
+        of: fastRow,
+        matching: find.byTooltip('Deprioritize node'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(container.read(smartRoutingProvider).deprioritizedNodeIds, isEmpty);
+    expect(
+      tester.getTopLeft(find.text('JP Fast')).dy,
+      lessThan(tester.getTopLeft(find.text('JP Slow')).dy),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('category form can exclude a subscription from its exit list', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profiles = [
+      Profile.normal(
+        label: 'Sub A',
+        url: 'https://a.example.test',
+      ).copyWith(id: 1),
+      Profile.normal(
+        label: 'Sub B',
+        url: 'https://b.example.test',
+      ).copyWith(id: 2),
+    ];
+    final nodes = <SmartNode>[
+      (id: 'node-a', profileId: 1, name: 'JP From A', source: 'Sub A'),
+      (id: 'node-b', profileId: 2, name: 'JP From B', source: 'Sub B'),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(() => TestProfiles(profiles)),
+        smartRoutingProvider.overrideWithBuild(
+          (_, _) => const SmartRoutingSettings(profileIds: {1, 2}),
+        ),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: nodes, unavailable: <int>{}),
+        ),
+      ],
+    );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('AI services'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sub A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save').last);
+    await tester.pumpAndSettle();
+
+    final aiRow = find.ancestor(
+      of: find.text('AI services'),
+      matching: find.byType(DecorationListItem),
+    );
+    await tester.tap(
+      find.descendant(of: aiRow, matching: find.text('Use default exit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Japan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('JP From A'), findsNothing);
+    expect(find.text('JP From B'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+}
+
+class _AcceptRouting extends SetupAction {
+  @override
+  void build() {}
+
+  @override
+  Future<void> saveSmartRouting(
+    SmartRoutingSettings Function(SmartRoutingSettings) edit,
+  ) async {
+    final next = edit(ref.read(smartRoutingProvider));
+    ref.read(smartRoutingProvider.notifier).value = next;
+  }
+}
+
+class _RejectRouting extends SetupAction {
+  @override
+  void build() {}
+
+  @override
+  Future<void> saveSmartRouting(
+    SmartRoutingSettings Function(SmartRoutingSettings) edit,
+  ) async {
+    throw StateError('test candidate rejected');
+  }
+}

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/common.dart';
+import 'package:fl_clash/models/smart_routing.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,13 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
       if (!stringListEquality.equals(prev?.groupNames, next.groupNames)) {
         final groupNames = next.groupNames;
         final currentGroupName = next.currentGroupName;
-        final index = groupNames.indexWhere((item) => item == currentGroupName);
+        final priorIndex = _tabController?.index;
+        final priorGroup = priorIndex == null
+            ? null
+            : prev?.groupNames.elementAtOrNull(priorIndex);
+        final activeRouting = ref.read(smartRoutingStatusProvider).applied;
+        final preferred = activeRouting == null ? currentGroupName : priorGroup;
+        final index = groupNames.indexOf(preferred ?? '');
         _updateTabController(groupNames.length, index);
       }
     }, fireImmediately: true);
@@ -176,6 +183,17 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     );
     _pruneScrollControllers(groups);
     final controller = _tabController;
+    final routing = ref.watch(
+      smartRoutingStatusProvider.select((state) => state.applied),
+    );
+    final labels = {
+      if (routing != null) ...{
+        smartNodePoolGroup: appLocalizations.smartAllNodes,
+        for (final category in routing.categories)
+          category.group:
+              '${appLocalizations.smartRoute} · ${category.label(appLocalizations)}',
+      },
+    };
     return NullStatusSwitcher(
       isEmpty: groups.isEmpty || controller == null,
       isSearching: isSearching,
@@ -193,7 +211,11 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                       top: context.contentTopPadding - context.appBarInset,
                       bottom: 16,
                     ),
-                    child: GroupTabs(controller: controller, groups: groups),
+                    child: GroupTabs(
+                      controller: controller,
+                      groups: groups,
+                      labels: labels,
+                    ),
                   ),
                   Expanded(
                     child: WidthBuilder(
@@ -253,7 +275,7 @@ class ProxyGroupView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final proxies = group.all;
-    return Scrollbar(
+    final list = Scrollbar(
       controller: controller,
       thumbVisibility: true,
       child: ArrivalCacheExtentBuilder(
@@ -287,6 +309,52 @@ class ProxyGroupView extends ConsumerWidget {
           },
         ),
       ),
+    );
+    final routing = ref.watch(
+      smartRoutingStatusProvider.select((state) => state.applied),
+    );
+    final category = routing?.categories
+        .where((item) => item.group == group.name)
+        .firstOrNull;
+    if (category == null) return list;
+    final l10n = context.appLocalizations;
+    final exit = category.exitId ?? routing?.defaultExitId;
+    final node = ref.watch(
+      smartRoutingNodeIndexProvider.select((nodes) => nodes[exit]),
+    );
+    final label = category.isDirect
+        ? 'DIRECT'
+        : smartRegionExitLabel(l10n, exit) ??
+              (node == null
+                  ? l10n.smartInvalidExit
+                  : '${node.name} · ${node.source}');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: context.listInsets.page(bottom: 8),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  category.isDirect || category.exitId != null
+                      ? label
+                      : '${l10n.smartInherit} · $label',
+                ),
+              ),
+              if (!category.isDirect && category.exitId != null)
+                TextButton(
+                  onPressed: () => ref
+                      .read(proxiesActionProvider.notifier)
+                      .changeProxy(groupName: group.name, proxyName: ''),
+                  child: Text(l10n.smartInherit),
+                ),
+            ],
+          ),
+        ),
+        Expanded(child: list),
+      ],
     );
   }
 }

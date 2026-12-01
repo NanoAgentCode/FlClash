@@ -461,6 +461,11 @@ _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  smartRouting: json['smartRouting'] == null
+      ? const SmartRoutingSettings()
+      : SmartRoutingSettings.fromJson(
+          json['smartRouting'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
@@ -475,4 +480,5 @@ Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
   'windowGeometry': instance.windowProps,
   'patchClashConfig': instance.patchClashConfig,
   'excludeSSIDs': instance.excludeSSIDs,
+  'smartRouting': ?_smartRoutingJson(instance.smartRouting),
 };

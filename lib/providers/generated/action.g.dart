@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'9b8a6a87a040b13983c2ca40d24145cbc7ad44dc';
+String _$commonActionHash() => r'f921357830d79628c763059037e78e1e0a3b11a3';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'67c667b7b146d0cf98da50f0b0b77d75d5f5c2f2';
+String _$setupActionHash() => r'cb1dfc7285cab2dd5e3b00467fed851eb6343635';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -142,7 +142,7 @@ final class BackupActionProvider extends $NotifierProvider<BackupAction, void> {
   }
 }
 
-String _$backupActionHash() => r'83094fb976853502a7c4003ea00a01f86b1f876e';
+String _$backupActionHash() => r'f5705a0946467c6652d4477f2e835f00bc0ce2bf';
 
 abstract class _$BackupAction extends $Notifier<void> {
   void build();
@@ -398,7 +398,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'f5ab52e013477fa15b31400f7db32038e222e507';
+String _$proxiesActionHash() => r'5a15778d05299f30c170cdcd76d8c2e936ad8ee8';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -450,7 +450,7 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'858cdf92276872e2a4772c4b55f4747690c2be8f';
+String _$profilesActionHash() => r'd1fb2d1661edd0f1acfef9a886475a6b1d2322a5';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
   void build();
@@ -502,7 +502,7 @@ final class ScriptsActionProvider
   }
 }
 
-String _$scriptsActionHash() => r'8ec5b8bcf1bdf8633ee687897775bf1abe5ef17d';
+String _$scriptsActionHash() => r'5ac63f3526a5ce998cfc1706db642c49c863c2a5';
 
 abstract class _$ScriptsAction extends $Notifier<void> {
   void build();
@@ -834,3 +834,42 @@ abstract class _$UpdatingAction extends $Notifier<void> {
     return element.handleCreate(ref, build);
   }
 }
+
+@ProviderFor(smartRoutingPool)
+final smartRoutingPoolProvider = SmartRoutingPoolProvider._();
+
+final class SmartRoutingPoolProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SmartPoolPreview>,
+          SmartPoolPreview,
+          FutureOr<SmartPoolPreview>
+        >
+    with $FutureModifier<SmartPoolPreview>, $FutureProvider<SmartPoolPreview> {
+  SmartRoutingPoolProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'smartRoutingPoolProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$smartRoutingPoolHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<SmartPoolPreview> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SmartPoolPreview> create(Ref ref) {
+    return smartRoutingPool(ref);
+  }
+}
+
+String _$smartRoutingPoolHash() => r'4cf2a9e398e1b40462a29f5b9f7e8deb4d0ec1fb';
