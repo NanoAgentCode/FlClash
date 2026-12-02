@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/smart_routing.dart';
 import 'package:fl_clash/models/models.dart';
@@ -9,10 +14,64 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/app_paths.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
 void main() {
+  testWidgets('routing rules import and export block YAML', (tester) async {
+    final originalPicker = FilePickerPlatform.instance;
+    final filePicker = _RoutingFilePicker();
+    FilePickerPlatform.instance = filePicker;
+    addTearDown(() => FilePickerPlatform.instance = originalPicker);
+    await useAppPaths(Directory.systemTemp);
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        smartRoutingPoolProvider.overrideWith(
+          (ref) async => (nodes: <SmartNode>[], unavailable: <int>{}),
+        ),
+        setupActionProvider.overrideWith(_AcceptRouting.new),
+      ],
+    );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SmartRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+    const category = SmartCategory(
+      id: 'research',
+      name: '研发: #网络',
+      rules: [SmartRule(SmartRuleKind.domain, 'research.example')],
+      lockExit: true,
+    );
+    expect(container.read(smartRoutingProvider).categories.first, category);
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Export'));
+    await tester.pumpAndSettle();
+    expect(filePicker.savedName, 'smart-routing-rules.yaml');
+    final exported = utf8.decode(filePicker.savedBytes!);
+    expect(exported, startsWith('categories:\n'));
+    final decoded = loadPlainYaml(exported) as Map<String, Object?>;
+    final categories = decoded['categories'] as List;
+    expect(
+      SmartCategory.fromJson(categories.first as Map<String, dynamic>),
+      category,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'failed activation keeps the button inactive and shows the reason',
     (tester) async {
@@ -42,7 +101,7 @@ void main() {
       final toggle = find.byTooltip('Smart routing');
       final more = find.byTooltip('More');
       expect(find.byTooltip('Save'), findsNothing);
-      expect(find.byTooltip('Add routing group'), findsNothing);
+      expect(find.byTooltip('Add'), findsNothing);
       expect(
         tester.getCenter(toggle).dy,
         closeTo(tester.getCenter(more).dy, 1),
@@ -58,9 +117,9 @@ void main() {
 
       await tester.tap(more);
       await tester.pumpAndSettle();
-      expect(find.text('Add routing group'), findsOneWidget);
-      expect(find.text('Import from file'), findsOneWidget);
-      expect(find.text('Export file'), findsOneWidget);
+      expect(find.text('Add'), findsOneWidget);
+      expect(find.text('Import'), findsOneWidget);
+      expect(find.text('Export'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -133,7 +192,9 @@ void main() {
     expect(tester.getCenter(more), morePosition);
     await tester.tap(more);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('新增路由组'));
+    expect(find.text('导入'), findsOneWidget);
+    expect(find.text('导出'), findsOneWidget);
+    await tester.tap(find.text('新增'));
     await tester.pumpAndSettle();
     expect(find.text('新增分类'), findsOneWidget);
     expect(find.byType(EditableText), findsOneWidget);
@@ -471,6 +532,61 @@ IconButton _routingButton(WidgetTester tester) => tester.widget<IconButton>(
     (widget) => widget is IconButton && widget.tooltip == 'Smart routing',
   ),
 );
+
+class _RoutingFilePicker extends FilePickerPlatform {
+  String? savedName;
+  Uint8List? savedBytes;
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async => _RoutingRuleFile();
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    savedName = fileName;
+    savedBytes = bytes;
+    return Uri(scheme: 'content', host: 'test', path: '/$fileName');
+  }
+}
+
+final class _RoutingRuleFile extends PlatformFile {
+  @override
+  Future<Uint8List> readAsBytes() async => Uint8List.fromList(
+    utf8.encode('''
+categories:
+  - id: research
+    name: "研发: #网络"
+    rules:
+      - kind: domain
+        value: research.example
+    lockExit: true
+'''),
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _AcceptRouting extends SetupAction {
   @override

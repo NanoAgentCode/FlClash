@@ -1439,6 +1439,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copyLink => '링크 복사';
 
   @override
+  String get export => '내보내기';
+
+  @override
   String get exportFile => '파일 내보내기';
 
   @override
@@ -4208,7 +4211,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smartAddCategory => '분류 추가';
 
   @override
-  String get smartAddRoutingGroup => '라우팅 그룹 추가';
+  String get smartAddRoutingGroup => '추가';
 
   @override
   String get smartRuleKind => '일치 유형';

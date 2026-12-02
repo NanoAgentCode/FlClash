@@ -1439,6 +1439,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyLink => 'リンクをコピー';
 
   @override
+  String get export => 'エクスポート';
+
+  @override
   String get exportFile => 'ファイルをエクスポート';
 
   @override
@@ -4130,7 +4133,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smartAddCategory => 'カテゴリを追加';
 
   @override
-  String get smartAddRoutingGroup => 'ルーティンググループを追加';
+  String get smartAddRoutingGroup => '追加';
 
   @override
   String get smartRuleKind => '照合タイプ';

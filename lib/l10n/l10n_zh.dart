@@ -1431,6 +1431,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyLink => '复制链接';
 
   @override
+  String get export => '导出';
+
+  @override
   String get exportFile => '导出文件';
 
   @override
@@ -4083,7 +4086,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartAddCategory => '新增分类';
 
   @override
-  String get smartAddRoutingGroup => '新增路由组';
+  String get smartAddRoutingGroup => '新增';
 
   @override
   String get smartRuleKind => '匹配类型';

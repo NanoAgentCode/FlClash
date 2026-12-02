@@ -1495,6 +1495,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copyLink => 'Copier le lien';
 
   @override
+  String get export => 'Exporter';
+
+  @override
   String get exportFile => 'Exporter le fichier';
 
   @override
@@ -4385,7 +4388,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smartAddCategory => 'Ajouter une catégorie';
 
   @override
-  String get smartAddRoutingGroup => 'Ajouter un groupe de routage';
+  String get smartAddRoutingGroup => 'Ajouter';
 
   @override
   String get smartRuleKind => 'Type de correspondance';

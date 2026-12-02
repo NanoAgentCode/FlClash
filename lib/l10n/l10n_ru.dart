@@ -1478,6 +1478,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copyLink => 'Копировать ссылку';
 
   @override
+  String get export => 'Экспорт';
+
+  @override
   String get exportFile => 'Экспорт файла';
 
   @override
@@ -4332,7 +4335,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get smartAddCategory => 'Добавить категорию';
 
   @override
-  String get smartAddRoutingGroup => 'Добавить группу маршрутизации';
+  String get smartAddRoutingGroup => 'Добавить';
 
   @override
   String get smartRuleKind => 'Тип правила';

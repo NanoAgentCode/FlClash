@@ -2868,6 +2868,12 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get copyLink;
 
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
   /// No description provided for @exportFile.
   ///
   /// In en, this message translates to:
@@ -7623,7 +7629,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartAddRoutingGroup.
   ///
   /// In en, this message translates to:
-  /// **'Add routing group'**
+  /// **'Add'**
   String get smartAddRoutingGroup;
 
   /// No description provided for @smartRuleKind.

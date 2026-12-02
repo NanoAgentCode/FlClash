@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/smart_routing.dart';
@@ -118,13 +117,11 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
 
   Future<void> _exportRules() async {
     final l10n = context.appLocalizations;
-    final payload = const JsonEncoder.withIndent('  ').convert({
-      'categories': [for (final item in _settings.categories) item.toJson()],
-    });
+    final payload = yaml.encode({'categories': _settings.categories});
     final saved = await globalState.safeRun<bool>(() async {
       final path = await picker.saveFile(
-        'smart-routing-rules.json',
-        Uint8List.fromList(utf8.encode(payload)),
+        'smart-routing-rules.yaml',
+        utf8.encode(payload),
       );
       return path != null;
     }, title: l10n.exportFile);
@@ -138,7 +135,7 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
     final file = await globalState.safeRun(picker.pickerFile);
     if (file == null || !mounted) return;
     final imported = await globalState.safeRun<List<SmartCategory>>(() async {
-      final decoded = jsonDecode(utf8.decode(await file.readBytes()));
+      final decoded = loadPlainYaml(utf8.decode(await file.readBytes()));
       final rawList = switch (decoded) {
         {'categories': final List list} => list,
         final List list => list,
@@ -453,12 +450,12 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
           ),
           PopupMenuItem(
             glyph: AppGlyphs.importFile,
-            label: l10n.importFile,
+            label: l10n.import,
             onPressed: _saving ? null : () => _importRules(nodes),
           ),
           PopupMenuItem(
             glyph: AppGlyphs.export,
-            label: l10n.exportFile,
+            label: l10n.export,
             onPressed: _saving ? null : _exportRules,
           ),
         ],
