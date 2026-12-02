@@ -3,7 +3,7 @@ import 'package:fl_clash/common/smart_routing.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/ui/ui.dart' show DecorationListItem, Switch;
+import 'package:fl_clash/ui/ui.dart' show DecorationListItem, IconButton;
 import 'package:fl_clash/views/routing/routing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +14,7 @@ import '../helpers/test_profiles.dart';
 
 void main() {
   testWidgets(
-    'failed first activation keeps the enabled draft and shows the reason',
+    'failed activation keeps the button inactive and shows the reason',
     (tester) async {
       final container = ProviderContainer(
         overrides: [
@@ -39,29 +39,33 @@ void main() {
       expect(find.text('Match order'), findsNothing);
       expect(find.text('Smart routing'), findsNothing);
       expect(find.text('Add category'), findsNothing);
-      final toggle = find.byType(Switch);
-      final add = find.byTooltip('Add category');
-      final save = find.byTooltip('Save');
-      expect(tester.widget<Switch>(toggle).semanticLabel, 'Smart routing');
+      final toggle = find.byTooltip('Smart routing');
+      final more = find.byTooltip('More');
+      expect(find.byTooltip('Save'), findsNothing);
+      expect(find.byTooltip('Add routing group'), findsNothing);
       expect(
         tester.getCenter(toggle).dy,
-        closeTo(tester.getCenter(save).dy, 1),
+        closeTo(tester.getCenter(more).dy, 1),
       );
-      expect(tester.getCenter(add).dy, closeTo(tester.getCenter(save).dy, 1));
-      expect(tester.getCenter(toggle).dx, lessThan(tester.getCenter(add).dx));
-      expect(tester.getCenter(add).dx, lessThan(tester.getCenter(save).dx));
+      expect(tester.getCenter(toggle).dx, lessThan(tester.getCenter(more).dx));
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.textContaining('test candidate rejected'), findsOneWidget);
-      expect(find.byTooltip('Save and apply'), findsOneWidget);
-      expect(tester.widget<Switch>(toggle).value, isTrue);
+      expect(find.byTooltip('Save and apply'), findsNothing);
+      expect(_routingButton(tester).isSelected, isFalse);
       expect(container.read(smartRoutingProvider).enabled, isFalse);
+
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('Add routing group'), findsOneWidget);
+      expect(find.text('Import from file'), findsOneWidget);
+      expect(find.text('Export file'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );
 
-  testWidgets('toggling the routing switch saves without tapping save', (
+  testWidgets('the routing button reflects saved activation and deactivation', (
     tester,
   ) async {
     final container = ProviderContainer(
@@ -83,15 +87,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final toggle = find.byType(Switch);
+    final toggle = find.byTooltip('Smart routing');
+    expect(_routingButton(tester).isSelected, isFalse);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(container.read(smartRoutingProvider).enabled, isTrue);
-    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(_routingButton(tester).isSelected, isTrue);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(container.read(smartRoutingProvider).enabled, isFalse);
+    expect(_routingButton(tester).isSelected, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the compact routing toolbar opens the category form', (
+  testWidgets('the compact Chinese routing toolbar opens the category form', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 700);
@@ -111,19 +120,22 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: SmartRoutingView()),
+        child: const TestApp(locale: Locale('zh'), child: SmartRoutingView()),
       ),
     );
     await tester.pumpAndSettle();
 
-    final add = find.byTooltip('Add category');
-    final addPosition = tester.getCenter(add);
+    expect(find.text('参与路由'), findsOneWidget);
+    final more = find.byTooltip('更多');
+    final morePosition = tester.getCenter(more);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
     await tester.pumpAndSettle();
-    expect(tester.getCenter(add), addPosition);
-    await tester.tap(add);
+    expect(tester.getCenter(more), morePosition);
+    await tester.tap(more);
     await tester.pumpAndSettle();
-    expect(find.text('Add category'), findsOneWidget);
+    await tester.tap(find.text('新增路由组'));
+    await tester.pumpAndSettle();
+    expect(find.text('新增分类'), findsOneWidget);
     expect(find.byType(EditableText), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
@@ -158,6 +170,7 @@ void main() {
         smartRoutingPoolProvider.overrideWith(
           (ref) async => (nodes: nodes, unavailable: <int>{}),
         ),
+        setupActionProvider.overrideWith(_AcceptRouting.new),
       ],
     );
     globalState.container = container;
@@ -192,6 +205,10 @@ void main() {
     await tester.tap(find.text('Select entire region'));
     await tester.pumpAndSettle();
     expect(find.text('Japan · Auto select by latency'), findsOneWidget);
+    expect(
+      container.read(smartRoutingProvider).defaultExitId,
+      smartRegionExitId('JP'),
+    );
 
     await tester.tap(find.text('Default exit'));
     await tester.pumpAndSettle();
@@ -200,6 +217,7 @@ void main() {
     await tester.tap(find.text('JP日本高速01'));
     await tester.pumpAndSettle();
     expect(find.text('JP日本高速01 · Subscription A'), findsOneWidget);
+    expect(container.read(smartRoutingProvider).defaultExitId, 'node-5');
     expect(find.text('Unknown region'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
@@ -403,6 +421,7 @@ void main() {
         smartRoutingPoolProvider.overrideWith(
           (ref) async => (nodes: nodes, unavailable: <int>{}),
         ),
+        setupActionProvider.overrideWith(_AcceptRouting.new),
       ],
     );
     globalState.container = container;
@@ -419,9 +438,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sub A'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Save').last);
+    await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
 
+    expect(
+      container
+          .read(smartRoutingProvider)
+          .categories
+          .firstWhere((category) => category.excludedProfileIds.isNotEmpty)
+          .excludedProfileIds,
+      {1},
+    );
     final aiRow = find.ancestor(
       of: find.text('AI services'),
       matching: find.byType(DecorationListItem),
@@ -438,6 +465,12 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 }
+
+IconButton _routingButton(WidgetTester tester) => tester.widget<IconButton>(
+  find.byWidgetPredicate(
+    (widget) => widget is IconButton && widget.tooltip == 'Smart routing',
+  ),
+);
 
 class _AcceptRouting extends SetupAction {
   @override

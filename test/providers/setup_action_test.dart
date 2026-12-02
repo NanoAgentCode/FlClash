@@ -1308,6 +1308,71 @@ void main() {
       overrides: ProfileOverrides(),
     );
 
+    test('leaving smart routing selects the requested profile only after '
+        'the Core accepts it', () async {
+      final first = Profile.normal(label: 'First');
+      final second = Profile.normal(
+        label: 'Second',
+      ).copyWith(id: first.id + 1, selectedMap: const {'Main': 'Second node'});
+      final core = _MockCoreHandlerInterface();
+      when(
+        () => core.getProfileBase(any()),
+      ).thenAnswer((_) async => const ProfileBase(config: {}, digest: 'd'));
+      final built = File(
+        join(await appPath.homeDirPath, coreSpillDirectoryName, 'switch.yaml'),
+      );
+      when(() => core.buildProfile(any())).thenAnswer((_) async {
+        await built.create(recursive: true);
+        await built.writeAsString('rules: []\n');
+        return built.path;
+      });
+      when(() => core.getExternalProviders()).thenAnswer((_) async => []);
+      when(
+        () => core.getProxies(),
+      ).thenAnswer((_) async => const ProxiesData(proxies: {}, all: []));
+      final scoped = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles([first, second])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => first.id),
+          initProvider.overrideWithBuild((_, _) => true),
+          smartRoutingProvider.overrideWithBuild(
+            (_, _) => const SmartRoutingSettings(enabled: true),
+          ),
+          setupStateProvider.overrideWith(
+            (_, id) => nullProfileSetupState.copyWith(profileId: id),
+          ),
+          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      scoped.listen(configProvider, (_, _) {});
+      scoped.listen(smartRoutingStatusProvider, (_, _) {});
+      var reject = true;
+      when(() => core.setupConfig(any())).thenAnswer((invocation) async {
+        final params = invocation.positionalArguments.single as SetupParams;
+        expect(params.candidate, isTrue);
+        expect(params.selectedMap, second.selectedMap);
+        expect(scoped.read(currentProfileIdProvider), first.id);
+        if (reject) throw StateError('candidate rejected');
+      });
+      final setup = scoped.read(setupActionProvider.notifier);
+
+      await expectLater(setup.selectProfile(second.id), throwsException);
+      expect(scoped.read(smartRoutingProvider).enabled, isTrue);
+      expect(scoped.read(currentProfileIdProvider), first.id);
+
+      reject = false;
+      await setup.selectProfile(second.id);
+      expect(scoped.read(smartRoutingProvider).enabled, isFalse);
+      expect(scoped.read(currentProfileIdProvider), second.id);
+      expect(scoped.read(smartRoutingStatusProvider).applied, isNull);
+      expect(await setup.fullSetup(), isTrue);
+      final secondPath = await appPath.getProfilePath(second.id.toString());
+      final firstPath = await appPath.getProfilePath(first.id.toString());
+      verify(() => core.getProfileBase(secondPath)).called(2);
+      verifyNever(() => core.getProfileBase(firstPath));
+    });
+
     test(
       'a refresh failure still runs core.setupConfig and preloadInvoke',
       () async {

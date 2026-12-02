@@ -4332,6 +4332,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get smartAddCategory => 'Добавить категорию';
 
   @override
+  String get smartAddRoutingGroup => 'Добавить группу маршрутизации';
+
+  @override
   String get smartRuleKind => 'Тип правила';
 
   @override

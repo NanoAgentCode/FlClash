@@ -1251,6 +1251,7 @@
   "smartDevelopment": "개발",
   "smartOther": "기타 트래픽",
   "smartAddCategory": "분류 추가",
+  "smartAddRoutingGroup": "라우팅 그룹 추가",
   "smartRuleKind": "일치 유형",
   "smartSuffix": "도메인 접미사",
   "smartKeyword": "도메인 키워드",

@@ -163,6 +163,35 @@ class _ProfilesGrid extends ConsumerStatefulWidget {
 class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
   ScrollController? _controller;
   var _revealed = false;
+  var _selecting = false;
+
+  Future<void> _select(int? profileId) async {
+    if (_selecting ||
+        (profileId == null && ref.read(smartRoutingProvider).enabled)) {
+      return;
+    }
+    final l10n = context.appLocalizations;
+    final setup = ref.read(setupActionProvider.notifier);
+    setState(() => _selecting = true);
+    try {
+      if (profileId == null) {
+        await setup.saveSmartRouting(
+          (routing) => routing.copyWith(enabled: true),
+        );
+      } else {
+        await setup.selectProfile(profileId);
+      }
+    } catch (error) {
+      if (mounted) {
+        dialogs.showBanner(
+          smartRoutingError(error, l10n),
+          level: BannerLevel.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _selecting = false);
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -203,14 +232,17 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
     required double pixels,
     required double maxScrollExtent,
   }) {
-    final index = widget.profiles.indexWhere(
+    if (ref.read(smartRoutingProvider).enabled) {
+      return pixels == 0 ? null : 0;
+    }
+    final profileIndex = widget.profiles.indexWhere(
       (profile) => profile.id == widget.currentProfileId,
     );
-    if (index == -1) {
+    if (profileIndex == -1) {
       return null;
     }
     final height = _profileItemHeight;
-    final row = index ~/ _columnsFor(width);
+    final row = (profileIndex + 1) ~/ _columnsFor(width);
     final atTop = row * (height + widget.spacing);
     final atBottom = atTop + _padding.vertical + height - viewport;
     if (pixels >= atBottom && pixels <= atTop) {
@@ -225,7 +257,8 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
     if (!_revealed) {
       return 0;
     }
-    final rows = (widget.profiles.length / _columnsFor(size.width)).ceil();
+    final rows = ((widget.profiles.length + 1) / _columnsFor(size.width))
+        .ceil();
     final extent =
         _padding.vertical +
         rows * _profileItemHeight +
@@ -259,6 +292,9 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
   @override
   Widget build(BuildContext context) {
     final profiles = widget.profiles;
+    final routingEnabled = ref.watch(
+      smartRoutingProvider.select((routing) => routing.enabled),
+    );
     final grid = WidthBuilder(
       builder: (_, width) {
         return GridView.builder(
@@ -271,16 +307,32 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
             crossAxisSpacing: widget.spacing,
             mainAxisExtent: _profileItemHeight,
           ),
-          itemCount: profiles.length,
+          itemCount: profiles.length + 1,
           itemBuilder: (context, index) {
-            final profile = profiles[index];
+            if (index == 0) {
+              return Card(
+                radius: AppCorner.xl,
+                isSelected: routingEnabled,
+                onPressed: _selecting ? null : () => unawaited(_select(null)),
+                child: ListItem(
+                  minTileHeight: _profileItemHeight,
+                  leading: const GlyphIcon(AppGlyphs.split),
+                  title: Text(
+                    context.appLocalizations.smartRouting,
+                    style: AppTextStyle.headline.of(context),
+                  ),
+                  trailing: routingEnabled
+                      ? const SelectionBadge(size: 24)
+                      : null,
+                ),
+              );
+            }
+            final profile = profiles[index - 1];
             return ProfileItem(
               key: ValueKey(profile.id),
               profile: profile,
-              groupValue: widget.currentProfileId,
-              onChanged: (profileId) {
-                ref.read(currentProfileIdProvider.notifier).value = profileId;
-              },
+              groupValue: routingEnabled ? null : widget.currentProfileId,
+              onChanged: _selecting ? null : (id) => unawaited(_select(id)),
             );
           },
         );
@@ -301,7 +353,7 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
 class ProfileItem extends ConsumerWidget {
   final Profile profile;
   final int? groupValue;
-  final void Function(int? value) onChanged;
+  final ValueChanged<int>? onChanged;
 
   const ProfileItem({
     super.key,
@@ -533,15 +585,14 @@ class ProfileItem extends ConsumerWidget {
     final isUpdating = ref.watch(isUpdatingProvider(profile.updatingKey));
     final subscriptionInfo = _subscriptionInfo;
     final isSelected = profile.id == groupValue;
+    final onChanged = this.onChanged;
     return ContextMenuRegion(
       menuItems: isUpdating ? null : _menuItems(context, ref),
       child: Card(
         enterActionsOnRight: true,
         radius: AppCorner.xl,
         isSelected: isSelected,
-        onPressed: () {
-          onChanged(profile.id);
-        },
+        onPressed: onChanged == null ? null : () => onChanged(profile.id),
         child: ListItem(
           key: Key(profile.id.toString()),
           minTileHeight: _profileItemHeight,

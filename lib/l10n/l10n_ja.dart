@@ -4130,6 +4130,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smartAddCategory => 'カテゴリを追加';
 
   @override
+  String get smartAddRoutingGroup => 'ルーティンググループを追加';
+
+  @override
   String get smartRuleKind => '照合タイプ';
 
   @override

@@ -4335,6 +4335,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartAddCategory => 'Add category';
 
   @override
+  String get smartAddRoutingGroup => 'Add routing group';
+
+  @override
   String get smartRuleKind => 'Match type';
 
   @override

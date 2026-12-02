@@ -1437,6 +1437,7 @@
   "smartDevelopment": "Development",
   "smartOther": "Other traffic",
   "smartAddCategory": "Add category",
+  "smartAddRoutingGroup": "Add routing group",
   "smartRuleKind": "Match type",
   "smartSuffix": "Domain suffix",
   "smartKeyword": "Domain keyword",

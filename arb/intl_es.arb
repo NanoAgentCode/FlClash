@@ -1251,6 +1251,7 @@
   "smartDevelopment": "Desarrollo",
   "smartOther": "Otro tráfico",
   "smartAddCategory": "Añadir categoría",
+  "smartAddRoutingGroup": "Añadir grupo de enrutamiento",
   "smartRuleKind": "Tipo de coincidencia",
   "smartSuffix": "Sufijo de dominio",
   "smartKeyword": "Palabra clave del dominio",

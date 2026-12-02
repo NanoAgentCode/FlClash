@@ -4385,6 +4385,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smartAddCategory => 'Ajouter une catégorie';
 
   @override
+  String get smartAddRoutingGroup => 'Ajouter un groupe de routage';
+
+  @override
   String get smartRuleKind => 'Type de correspondance';
 
   @override

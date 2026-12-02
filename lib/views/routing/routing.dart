@@ -75,13 +75,7 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
       final saved = ref.read(smartRoutingProvider);
       _draft = update(_draftAgainst(saved));
       _draftBase = saved;
-      _error = null;
     });
-  }
-
-  void _toggleEnabled(bool value) {
-    if (_saving) return;
-    _edit((state) => state.copyWith(enabled: value));
     unawaited(_save());
   }
 
@@ -231,7 +225,14 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _error = smartRoutingError(error, l10n));
+      if (mounted) {
+        setState(() {
+          final saved = ref.read(smartRoutingProvider);
+          _draft = _draftAgainst(saved).copyWith(enabled: saved.enabled);
+          _draftBase = saved;
+          _error = smartRoutingError(error, l10n);
+        });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -444,7 +445,12 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
             },
       child: Scaffold(
         title: l10n.smartRoute,
-        titleMenuItems: [
+        menuItems: [
+          PopupMenuItem(
+            glyph: AppGlyphs.add,
+            label: l10n.smartAddRoutingGroup,
+            onPressed: _saving ? null : () => _editCategory(nodes),
+          ),
           PopupMenuItem(
             glyph: AppGlyphs.importFile,
             label: l10n.importFile,
@@ -457,29 +463,21 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
           ),
         ],
         statusActions: [
-          Tooltip(
-            message: l10n.smartRouting,
-            excludeFromSemantics: true,
-            child: Switch(
-              semanticLabel: l10n.smartRouting,
-              value: draft.enabled,
-              onChanged: _saving ? null : _toggleEnabled,
+          AppBarActionButton(
+            data: IconButtonData(
+              glyph: AppGlyphs.checkCircle,
+              tooltip: l10n.smartRouting,
+              isSelected: saved.enabled,
+              isLoading: _saving,
+              onPressed: _saving
+                  ? null
+                  : () => _edit(
+                      (state) => state.copyWith(enabled: !state.enabled),
+                    ),
             ),
+            icon: GlyphIcon(AppGlyphs.checkCircle, fill: saved.enabled ? 1 : 0),
           ),
         ],
-        primaryAction: IconButtonData(
-          glyph: AppGlyphs.add,
-          tooltip: l10n.smartAddCategory,
-          onPressed: _saving ? null : () => _editCategory(nodes),
-        ),
-        confirmationAction: IconButtonData(
-          glyph: AppGlyphs.check,
-          tooltip: draft.enabled ? l10n.smartSaveApply : l10n.save,
-          isLoading: _saving,
-          onPressed: _saving || (draft == saved && error == null)
-              ? null
-              : _save,
-        ),
         body: Builder(
           builder: (context) => CustomScrollView(
             slivers: [
@@ -554,25 +552,28 @@ class _SmartRoutingViewState extends ConsumerState<SmartRoutingView> {
                               ),
                             ),
                           ),
-                          SliverPrismReorderableList(
-                            itemCount: categories.length,
-                            proxyDecorator: (_, index, animation) =>
-                                commonProxyDecorator(
-                                  sortableItemAt(index),
-                                  index,
-                                  animation,
-                                ),
-                            onReorderItem: (oldIndex, newIndex) {
-                              _edit(
-                                (state) => state.copyWith(
-                                  categories: state.categories.copyAndReorder(
-                                    oldIndex,
-                                    newIndex,
+                          SliverIgnorePointer(
+                            ignoring: _saving,
+                            sliver: SliverPrismReorderableList(
+                              itemCount: categories.length,
+                              proxyDecorator: (_, index, animation) =>
+                                  commonProxyDecorator(
+                                    sortableItemAt(index),
+                                    index,
+                                    animation,
                                   ),
-                                ),
-                              );
-                            },
-                            itemBuilder: (_, index) => sortableItemAt(index),
+                              onReorderItem: (oldIndex, newIndex) {
+                                _edit(
+                                  (state) => state.copyWith(
+                                    categories: state.categories.copyAndReorder(
+                                      oldIndex,
+                                      newIndex,
+                                    ),
+                                  ),
+                                );
+                              },
+                              itemBuilder: (_, index) => sortableItemAt(index),
+                            ),
                           ),
                           if (fallback != null)
                             SliverToBoxAdapter(

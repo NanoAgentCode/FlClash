@@ -4382,6 +4382,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartAddCategory => 'Añadir categoría';
 
   @override
+  String get smartAddRoutingGroup => 'Añadir grupo de enrutamiento';
+
+  @override
   String get smartRuleKind => 'Tipo de coincidencia';
 
   @override

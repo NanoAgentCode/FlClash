@@ -1251,6 +1251,7 @@
   "smartDevelopment": "Développement",
   "smartOther": "Autre trafic",
   "smartAddCategory": "Ajouter une catégorie",
+  "smartAddRoutingGroup": "Ajouter un groupe de routage",
   "smartRuleKind": "Type de correspondance",
   "smartSuffix": "Suffixe de domaine",
   "smartKeyword": "Mot-clé du domaine",

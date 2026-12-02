@@ -4208,6 +4208,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smartAddCategory => '분류 추가';
 
   @override
+  String get smartAddRoutingGroup => '라우팅 그룹 추가';
+
+  @override
   String get smartRuleKind => '일치 유형';
 
   @override

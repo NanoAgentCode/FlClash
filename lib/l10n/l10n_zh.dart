@@ -4044,7 +4044,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartRoute => '路由';
 
   @override
-  String get smartParticipants => '参与订阅';
+  String get smartParticipants => '参与路由';
 
   @override
   String get smartParticipate => '参与智能路由';
@@ -4081,6 +4081,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get smartAddCategory => '新增分类';
+
+  @override
+  String get smartAddRoutingGroup => '新增路由组';
 
   @override
   String get smartRuleKind => '匹配类型';

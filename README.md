@@ -91,8 +91,9 @@ clash://install-config?url=<URL-encoded subscription link>
 **Use smart routing.** Open Routing in the desktop sidebar or under Tools on mobile. Select the participating URL
 subscriptions and choose a default exit. Edit or drag categories to change match priority, and override a category's exit
 as needed. Open a region in the exit picker to choose a node or select the whole region for automatic selection by latency.
-Turn on the switch at the top of Routing and choose Save and apply. In Proxies, test latency under All nodes or choose an
-exit from a category's tab. The subscription editor and Routing share the participation setting.
+Routing saves edits automatically. Activate smart routing with the button at the top of Routing or the Smart routing card
+in Profiles. Selecting an ordinary profile turns smart routing off. In Proxies, test latency under All nodes or choose
+an exit from a category's tab. The subscription editor and Routing share the participation setting.
 
 Smart routing takes effect in Rule mode. It uses the current profile's DNS and network settings when building the runtime
 configuration from the selected subscriptions. Disabling it restores the current profile's routing rules and proxy groups.

@@ -89,7 +89,9 @@ class SetupAction extends _$SetupAction {
     if (!ref.read(initProvider)) return true;
     ref.read(proxiesActionProvider.notifier).cancelDelayTests();
     ref.read(delayDataSourceProvider.notifier).value = {};
-    final setupResult = applyProfile(force: true);
+    final setupResult = inputsApplied().then(
+      (applied) async => applied || await applyProfile(force: true),
+    );
     ref.read(logsProvider.notifier).value = FixedList(maxLogsLength);
     ref.read(requestsProvider.notifier).value = ConnectionLog(
       maxRequestsLength,
@@ -545,6 +547,32 @@ class SetupAction extends _$SetupAction {
     });
   }
 
+  Future<void> selectProfile(int profileId) {
+    return _setupScheduler.run(() async {
+      final profile = ref.read(profilesProvider).getProfile(profileId);
+      if (profile == null) return;
+      final routing = ref.read(smartRoutingProvider);
+      if (routing.enabled) {
+        final disabledRouting = routing.copyWith(enabled: false);
+        final result = await _setupConfig(
+          silence: true,
+          force: true,
+          candidateRouting: disabledRouting,
+          candidateProfile: profile,
+        );
+        if (result != _SetupTaskResult.completed) {
+          throw MessageException(
+            ref.read(smartRoutingStatusProvider).error ??
+                currentAppLocalizations.smartApplyFailed,
+          );
+        }
+        ref.read(smartRoutingProvider.notifier).value = disabledRouting;
+      }
+      ref.read(currentProfileIdProvider.notifier).value = profileId;
+      if (routing.enabled) await globalState.safeRun(_refreshAppliedGroups);
+    });
+  }
+
   Future<void> _refreshAppliedGroups() async {
     await ref.read(proxiesActionProvider.notifier).updateGroups();
     await ref.read(providersProvider.notifier).syncProviders();
@@ -890,6 +918,7 @@ class SetupAction extends _$SetupAction {
     Future<void> Function()? preloadInvoke,
     FutureOr Function()? onUpdated,
     SmartRoutingSettings? candidateRouting,
+    Profile? candidateProfile,
   }) async {
     final savedRouting = ref.read(smartRoutingProvider);
     final routing = candidateRouting ?? savedRouting;
@@ -898,7 +927,10 @@ class SetupAction extends _$SetupAction {
         savedRouting.enabled ||
         ref.read(smartRoutingStatusProvider).applied != null;
     SmartCompilation? compilation;
-    var profile = ref.read(currentProfileProvider) ?? recoverMissingProfile();
+    var profile =
+        candidateProfile ??
+        ref.read(currentProfileProvider) ??
+        recoverMissingProfile();
     // A refresh failure is surfaced by safeRun; setup keeps the old profile.
     final nextProfile = await globalState.safeRun(
       () => profile?.checkAndUpdateAndCopy(

@@ -1251,6 +1251,7 @@
   "smartDevelopment": "開発",
   "smartOther": "その他のトラフィック",
   "smartAddCategory": "カテゴリを追加",
+  "smartAddRoutingGroup": "ルーティンググループを追加",
   "smartRuleKind": "照合タイプ",
   "smartSuffix": "ドメイン接尾辞",
   "smartKeyword": "ドメインのキーワード",

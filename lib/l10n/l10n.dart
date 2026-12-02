@@ -7620,6 +7620,12 @@ abstract class AppLocalizations {
   /// **'Add category'**
   String get smartAddCategory;
 
+  /// No description provided for @smartAddRoutingGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add routing group'**
+  String get smartAddRoutingGroup;
+
   /// No description provided for @smartRuleKind.
   ///
   /// In en, this message translates to:

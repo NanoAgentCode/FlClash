@@ -38,6 +38,25 @@ class _RecordingProfilesAction extends ProfilesAction {
   Future<void> deleteProfile(int id) async => deleted.add(id);
 }
 
+class _RoutingSetup extends SetupAction {
+  @override
+  void build() {}
+
+  @override
+  Future<void> saveSmartRouting(
+    SmartRoutingSettings Function(SmartRoutingSettings) edit,
+  ) async {
+    final next = edit(ref.read(smartRoutingProvider));
+    ref.read(smartRoutingProvider.notifier).value = next;
+  }
+
+  @override
+  Future<void> selectProfile(int profileId) async {
+    await saveSmartRouting((routing) => routing.copyWith(enabled: false));
+    ref.read(currentProfileIdProvider.notifier).value = profileId;
+  }
+}
+
 Future<ProviderContainer> pumpProfiles(
   WidgetTester tester, {
   required List<Profile> profiles,
@@ -91,6 +110,36 @@ Future<ProviderContainer> pumpProfiles(
 }
 
 void main() {
+  testWidgets('smart routing and ordinary configuration cards are exclusive', (
+    tester,
+  ) async {
+    final first = Profile.normal(label: 'First');
+    final second = Profile.normal(label: 'Second').copyWith(id: first.id + 1);
+    final container = await pumpProfiles(
+      tester,
+      profiles: [first, second],
+      overrides: [setupActionProvider.overrideWith(_RoutingSetup.new)],
+    );
+    Finder card(String name) =>
+        find.ancestor(of: find.text(name), matching: find.byType(Card));
+    final routing = card(currentAppLocalizations.smartRouting);
+
+    expect(tester.widget<Card>(card('First')).isSelected, isTrue);
+    await tester.tap(routing);
+    await tester.pumpAndSettle();
+    expect(container.read(smartRoutingProvider).enabled, isTrue);
+    expect(container.read(currentProfileIdProvider), first.id);
+    expect(tester.widget<Card>(routing).isSelected, isTrue);
+    expect(tester.widget<Card>(card('First')).isSelected, isFalse);
+
+    await tester.tap(card('Second'));
+    await tester.pumpAndSettle();
+    expect(container.read(smartRoutingProvider).enabled, isFalse);
+    expect(container.read(currentProfileIdProvider), second.id);
+    expect(tester.widget<Card>(routing).isSelected, isFalse);
+    expect(tester.widget<Card>(card('Second')).isSelected, isTrue);
+  });
+
   testWidgets('a focused profile card opens its menu', (tester) async {
     final profiles = [
       urlProfile('url 1'),
@@ -99,11 +148,15 @@ void main() {
     ];
     await pumpProfiles(tester, profiles: profiles);
 
-    final cards = find
-        .byType(Card)
-        .evaluate()
-        .map((element) => element.widget)
-        .toList();
+    final cards = [
+      for (final profile in profiles)
+        tester.widget<Card>(
+          find.ancestor(
+            of: find.byKey(Key(profile.id.toString())),
+            matching: find.byType(Card),
+          ),
+        ),
+    ];
 
     Future<void> focusCard(int index) async {
       for (var tab = 0; tab < 50; tab++) {
