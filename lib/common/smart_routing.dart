@@ -161,7 +161,9 @@ void validateSmartRouting(
         ? available
         : {
             for (final node in categoryNodes) node.id,
-            for (final region in smartNodesByRegion(categoryNodes).keys.nonNulls)
+            for (final region in smartNodesByRegion(
+              categoryNodes,
+            ).keys.nonNulls)
               smartRegionExitId(region),
           };
     final label = category.name ?? labels[category.id] ?? category.id;

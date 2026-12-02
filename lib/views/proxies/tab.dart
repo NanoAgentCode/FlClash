@@ -318,7 +318,17 @@ class ProxyGroupView extends ConsumerWidget {
         .firstOrNull;
     if (category == null) return list;
     final l10n = context.appLocalizations;
-    final exit = category.exitId ?? routing?.defaultExitId;
+    final exit = ref.watch(
+      groupsProvider.select((groups) => groups.getGroup(group.name)?.now),
+    );
+    final defaultExit = routing?.defaultExitId;
+    final region = smartRegionCodeOfExit(exit);
+    final usesDefault =
+        !category.isDirect &&
+        category.exitId == null &&
+        exit != null &&
+        (exit == defaultExit ||
+            (region != null && region == smartRegionCodeOfExit(defaultExit)));
     final node = ref.watch(
       smartRoutingNodeIndexProvider.select((nodes) => nodes[exit]),
     );
@@ -338,9 +348,7 @@ class ProxyGroupView extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  category.isDirect || category.exitId != null
-                      ? label
-                      : '${l10n.smartInherit} · $label',
+                  usesDefault ? '${l10n.smartInherit} · $label' : label,
                 ),
               ),
               if (!category.isDirect && category.exitId != null)

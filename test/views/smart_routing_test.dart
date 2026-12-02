@@ -5,10 +5,12 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/smart_routing.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart' show DecorationListItem, IconButton;
+import 'package:fl_clash/views/proxies/tab.dart';
 import 'package:fl_clash/views/routing/routing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,62 @@ import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
 void main() {
+  testWidgets('proxy tab shows the applied exit when the default is excluded', (
+    tester,
+  ) async {
+    const category = SmartCategory(id: 'other', excludedProfileIds: {1});
+    const exit = (id: 'us', profileId: 2, name: 'US Seattle', source: 'Sub B');
+    final group = Group(name: category.group, type: GroupType.Selector);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        groupsProvider.overrideWithBuild(
+          (_, _) => [group.copyWith(now: exit.id)],
+        ),
+        smartRoutingStatusProvider.overrideWithBuild(
+          (_, _) => (
+            applied: SmartRoutingSettings(
+              enabled: true,
+              defaultExitId: smartRegionExitId('JP'),
+              categories: const [category],
+            ),
+            nodes: const [exit],
+            error: null,
+          ),
+        ),
+      ],
+    );
+    globalState.container = container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          child: ProxyGroupView(
+            group: group,
+            controller: controller,
+            columns: 1,
+            cardType: ProxyCardType.standard,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('US Seattle · Sub B'), findsOneWidget);
+
+    container.read(groupsProvider.notifier).value = [
+      group.copyWith(now: smartCategoryRegionExitId('JP', category.id)),
+    ];
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Use default exit · Japan · Auto select by latency'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('routing rules import and export block YAML', (tester) async {
     final originalPicker = FilePickerPlatform.instance;
     final filePicker = _RoutingFilePicker();
